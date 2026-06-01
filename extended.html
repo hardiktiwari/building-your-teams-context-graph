@@ -1,0 +1,2047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Building Your Team's Context Graph — Hardik Tiwari at SAP</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --super-blue: #236CFF;
+  --deep-blue: #1857D6;
+  --midnight: #0D2644;
+  --navy: #1A3D5C;
+  --sky-blue: #5A94FF;
+  --light-blue: #8FB8FF;
+  --ice-blue: #C4DBFF;
+  --pale-blue: #E8F1FF;
+  --pale-blue-2: #F4F8FF;
+  --coral: #FF6B6B;
+  --coral-bg: #FFF0F0;
+  --forest-green: #0A5C36;
+  --green: #2ECC71;
+  --mint: #B8F0D4;
+  --mint-bg: #EDF9F2;
+  --amber: #F5A623;
+  --gold: #FFCC4D;
+  --cream: #FFF4D9;
+  --gray-900: #0F1729;
+  --gray-800: #1F2937;
+  --gray-700: #374151;
+  --gray-600: #4B5563;
+  --gray-500: #6B7280;
+  --gray-400: #9CA3AF;
+  --gray-300: #D1D5DB;
+  --gray-200: #E5E7EB;
+  --gray-100: #F3F4F6;
+  --gray-50:  #F9FAFB;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  font-family: 'DM Sans', 'Avenir Next', system-ui, -apple-system, sans-serif;
+  background: #fff;
+  color: var(--gray-900);
+  overflow: hidden;
+  height: 100vh;
+  min-height: 100vh;
+  width: 100vw;
+  -webkit-font-smoothing: antialiased;
+}
+
+code, pre, .mono { font-family: 'JetBrains Mono', 'SF Mono', monospace; }
+
+.deck {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  min-height: 100vh;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+  display: none;
+  flex-direction: column;
+  background: #fff;
+}
+.slide.active { display: flex; }
+
+.slide-inner {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 1200px;
+  width: 100%;
+  height: 100%;
+  margin: 0 auto;
+  padding: 44px 64px 56px;
+  position: relative;
+}
+
+/* ────────────────── Title slide ────────────────── */
+.slide--title {
+  background: radial-gradient(ellipse at top right, #2E80FF 0%, var(--super-blue) 35%, var(--deep-blue) 65%, var(--midnight) 100%);
+  color: #fff;
+}
+.slide--title .slide-inner { justify-content: center; align-items: flex-start; padding-left: 96px; padding-right: 96px; }
+.slide--title .eyebrow {
+  font-size: 12px; font-weight: 700; color: var(--ice-blue);
+  letter-spacing: 2px; text-transform: uppercase; margin-bottom: 28px;
+}
+.slide--title h1 {
+  font-size: clamp(44px, 6.2vw, 76px); font-weight: 700; color: #fff;
+  line-height: 1.02; letter-spacing: -1.5px; margin-bottom: 24px;
+}
+.slide--title h1 .accent { color: var(--gold); }
+.slide--title .lede {
+  font-size: clamp(16px, 1.8vw, 24px); color: var(--ice-blue); font-weight: 400;
+  margin-bottom: 48px; max-width: 820px; line-height: 1.45;
+}
+.slide--title .author {
+  font-size: 14px; color: rgba(255,255,255,0.78); font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+/* ────────────────── Closing slide ────────────────── */
+.slide--closing {
+  background: linear-gradient(135deg, var(--midnight) 0%, var(--navy) 50%, var(--super-blue) 110%);
+  color: #fff;
+}
+.slide--closing .slide-inner { justify-content: center; align-items: flex-start; padding-left: 96px; padding-right: 96px; }
+.slide--closing h1 {
+  font-size: clamp(36px, 5vw, 60px); font-weight: 700; color: #fff;
+  line-height: 1.05; letter-spacing: -1px; margin-bottom: 28px;
+}
+.slide--closing h1 .accent { color: var(--gold); }
+.slide--closing p { font-size: 19px; color: var(--ice-blue); max-width: 820px; line-height: 1.55; margin-bottom: 14px; }
+.slide--closing .sig {
+  margin-top: 48px; font-size: 14px; color: rgba(255,255,255,0.7);
+  border-top: 1px solid rgba(255,255,255,0.18); padding-top: 18px; max-width: 820px;
+}
+
+/* ────────────────── Content slide ────────────────── */
+.slide--content {
+  background: #fff;
+  position: relative;
+}
+.slide--content::before {
+  content: ''; position: absolute;
+  left: 0; top: 0; bottom: 0; width: 5px;
+  background: var(--super-blue);
+}
+
+.kicker {
+  font-size: 11px; font-weight: 700; color: var(--super-blue);
+  letter-spacing: 1.6px; text-transform: uppercase; margin-bottom: 12px;
+}
+.slide--content h1 {
+  font-size: clamp(26px, 3vw, 38px); font-weight: 700; color: var(--gray-900);
+  line-height: 1.15; letter-spacing: -0.5px; margin-bottom: 12px;
+}
+.slide--content h1 .accent { color: var(--super-blue); }
+.slide--content .sub {
+  font-size: 17px; color: var(--gray-600); line-height: 1.55;
+  max-width: 920px; margin-bottom: 24px;
+}
+.slide--content h2 {
+  font-size: 16px; font-weight: 700; color: var(--gray-900);
+  margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.6px;
+}
+.slide--content h3 {
+  font-size: 15px; font-weight: 600; color: var(--navy);
+  margin-bottom: 6px; margin-top: 12px;
+}
+.slide--content p, .slide--content li {
+  font-size: 15px; color: var(--gray-700); line-height: 1.55;
+}
+
+/* ────────────────── Layout helpers ────────────────── */
+.cols  { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+.cols--equal { grid-template-columns: 1fr 1fr; }
+.cols--bias-left { grid-template-columns: 1.15fr 1fr; }
+.cols--bias-right { grid-template-columns: 1fr 1.15fr; }
+.cols--3 { grid-template-columns: 1fr 1fr 1fr; gap: 22px; }
+.row { display: flex; gap: 14px; align-items: stretch; }
+.fill { flex: 1; }
+.gap-tight { gap: 10px !important; }
+.spaced { margin-top: 12px; }
+.center { text-align: center; }
+
+/* ────────────────── Cards ────────────────── */
+.card {
+  background: #fff; border: 1px solid var(--gray-200);
+  border-radius: 12px; padding: 18px 20px;
+  box-shadow: 0 1px 2px rgba(13, 38, 68, 0.04);
+}
+.card--pad-sm { padding: 14px 16px; }
+.card--blue  { background: var(--pale-blue);  border-color: var(--ice-blue);  border-left: 4px solid var(--super-blue); }
+.card--mint  { background: var(--mint-bg);    border-color: #cce8d8;          border-left: 4px solid var(--forest-green); }
+.card--coral { background: var(--coral-bg);   border-color: #ffd0d0;          border-left: 4px solid var(--coral); }
+.card--amber { background: var(--cream);      border-color: #ecdca6;          border-left: 4px solid var(--amber); }
+.card--dark  { background: var(--gray-900);   border-color: var(--gray-800);  color: #e5e7eb; }
+.card--ghost { background: rgba(255,255,255,0.6); border: 1px dashed var(--gray-300); }
+
+.card h3 {
+  font-size: 13px; font-weight: 700; color: var(--gray-900);
+  margin-bottom: 6px; margin-top: 0;
+  text-transform: uppercase; letter-spacing: 0.6px;
+}
+.card--dark h3 { color: var(--ice-blue); }
+.card p { font-size: 14px; line-height: 1.5; color: var(--gray-700); }
+.card--dark p { color: var(--gray-300); }
+
+.card ul { list-style: none; }
+.card li {
+  font-size: 14px; color: var(--gray-700); line-height: 1.5;
+  padding: 3px 0 3px 16px; position: relative;
+}
+.card li::before {
+  content: ''; position: absolute; left: 2px; top: 11px;
+  width: 5px; height: 5px; border-radius: 50%; background: var(--gray-500);
+}
+.card--blue  li::before { background: var(--super-blue); }
+.card--mint  li::before { background: var(--forest-green); }
+.card--coral li::before { background: var(--coral); }
+.card--amber li::before { background: var(--amber); }
+
+/* ────────────────── Big stats ────────────────── */
+.stats { display: flex; gap: 18px; }
+.stat {
+  flex: 1; background: #fff; border: 1px solid var(--gray-200);
+  border-radius: 12px; padding: 18px;
+}
+.stat .num {
+  font-size: 32px; font-weight: 700; color: var(--super-blue);
+  line-height: 1; letter-spacing: -1px; margin-bottom: 6px;
+}
+.stat .lbl { font-size: 12px; color: var(--gray-600); line-height: 1.4; }
+
+/* ────────────────── Tags ────────────────── */
+.tag {
+  display: inline-block; font-size: 11px; font-weight: 600;
+  padding: 3px 9px; border-radius: 20px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.tag--blue  { background: var(--ice-blue); color: var(--super-blue); }
+.tag--green { background: var(--mint); color: var(--forest-green); }
+.tag--amber { background: var(--cream); color: #b07d00; }
+.tag--coral { background: #ffd0d0; color: #b91c1c; }
+
+/* ────────────────── Tables ────────────────── */
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 4px 0; }
+th {
+  text-align: left; font-weight: 600; color: var(--gray-900);
+  padding: 8px 12px; border-bottom: 2px solid var(--super-blue);
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px;
+}
+td { padding: 7px 12px; border-bottom: 1px solid var(--gray-200); color: var(--gray-700); }
+tr:last-child td { border-bottom: none; }
+td.mono { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--navy); }
+
+/* ────────────────── Code block ────────────────── */
+.code-block {
+  background: var(--gray-900); color: #e2e4ea;
+  border-radius: 10px; padding: 14px 18px;
+  font-size: 12.5px; line-height: 1.6;
+  overflow-x: auto; margin: 4px 0;
+  white-space: pre; font-family: 'JetBrains Mono', monospace;
+}
+.code-block .comment { color: #6b7280; }
+.code-block .keyword { color: var(--sky-blue); }
+.code-block .string  { color: var(--mint); }
+.code-block .path    { color: var(--gold); }
+.code-block .accent  { color: #FCA5A5; }
+.code-block .dim     { color: #555b6e; }
+
+.tree { font-size: 12.5px; line-height: 1.65; }
+.tree .folder { color: var(--sky-blue); font-weight: 600; }
+.tree .file { color: #e2e4ea; }
+.tree .dim { color: #6b7280; font-style: italic; }
+.tree .highlight { color: var(--gold); font-weight: 500; }
+
+/* ────────────────── Flow / pipeline ────────────────── */
+.flow {
+  display: flex; align-items: center; gap: 6px;
+  margin: 8px 0; flex-wrap: wrap;
+}
+.flow-step {
+  background: #fff; border: 1.5px solid var(--ice-blue);
+  border-radius: 8px; padding: 10px 16px;
+  font-size: 13px; font-weight: 600; color: var(--midnight);
+  text-align: center; min-width: 96px;
+}
+.flow-step--active {
+  background: var(--super-blue); border-color: var(--super-blue); color: #fff;
+}
+.flow-step--dim {
+  background: var(--gray-100); border-color: var(--gray-200); color: var(--gray-500);
+}
+.flow-arrow { color: var(--gray-400); font-size: 18px; font-weight: 600; }
+
+/* ────────────────── Pillars ────────────────── */
+.pillars { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.pillar {
+  background: #fff; border-radius: 12px; padding: 18px;
+  border-top: 4px solid var(--super-blue);
+  box-shadow: 0 1px 3px rgba(13, 38, 68, 0.06);
+}
+.pillar.alt-1 { border-top-color: var(--super-blue); }
+.pillar.alt-2 { border-top-color: var(--forest-green); }
+.pillar.alt-3 { border-top-color: var(--amber); }
+.pillar .num { font-size: 11px; font-weight: 700; color: var(--gray-500); letter-spacing: 1px; }
+.pillar h3 { font-size: 18px; font-weight: 700; color: var(--gray-900); margin: 4px 0 8px; text-transform: none; letter-spacing: 0; }
+.pillar p { font-size: 13.5px; color: var(--gray-600); line-height: 1.5; }
+
+/* ────────────────── Side-by-side compare ────────────────── */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.compare-item { padding: 16px 18px; border-radius: 10px; }
+.compare-item.before { background: var(--coral-bg); border-left: 4px solid var(--coral); }
+.compare-item.after  { background: var(--mint-bg);  border-left: 4px solid var(--forest-green); }
+.compare-item h4 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 6px; }
+.compare-item.before h4 { color: #b91c1c; }
+.compare-item.after  h4 { color: var(--forest-green); }
+.compare-item p { font-size: 14px; color: var(--gray-700); line-height: 1.5; }
+
+/* ────────────────── Slack mock ────────────────── */
+.slack-mock {
+  background: #1A1D21; color: #e2e4ea; border-radius: 10px;
+  padding: 14px 16px; font-size: 13px; line-height: 1.5;
+  border: 1px solid var(--gray-800); font-family: 'DM Sans', sans-serif;
+}
+.slack-mock .header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #2A2D31; }
+.slack-mock .avatar {
+  width: 22px; height: 22px; border-radius: 4px; background: var(--super-blue);
+  font-size: 11px; font-weight: 700; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+.slack-mock .name { font-weight: 700; color: #fff; }
+.slack-mock .time { font-size: 11px; color: var(--gray-400); margin-left: auto; }
+.slack-mock .msg { color: var(--gray-300); }
+.slack-mock .msg strong { color: #fff; }
+.slack-mock .msg .acc { color: var(--gold); font-weight: 600; }
+.slack-mock .msg ul { margin: 6px 0 6px 14px; }
+.slack-mock .msg li { font-size: 12.5px; line-height: 1.55; padding-left: 0; }
+.slack-mock .msg li::before { display: none; }
+
+/* ────────────────── Diagram (ACT II thesis) ────────────────── */
+.thesis-diagram {
+  background: #fff; border: 1px solid var(--gray-200); border-radius: 14px;
+  padding: 22px; box-shadow: 0 1px 3px rgba(13, 38, 68, 0.06);
+}
+.fragments-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px;
+}
+.fragment {
+  background: var(--gray-50); border: 1px solid var(--gray-200);
+  border-radius: 8px; padding: 10px 12px; font-size: 12px; color: var(--gray-700);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.fragment .icon { font-size: 11px; font-weight: 700; color: var(--super-blue); letter-spacing: 0.6px; text-transform: uppercase; }
+.fragment.coral { background: var(--coral-bg); border-color: #ffd0d0; }
+.fragment.coral .icon { color: var(--coral); }
+
+.diagram-arrow {
+  text-align: center; font-size: 22px; color: var(--gray-400); margin: 6px 0;
+}
+
+.curated-strip {
+  background: var(--pale-blue); border: 2px solid var(--super-blue); border-radius: 8px;
+  padding: 12px; margin-bottom: 8px;
+}
+.curated-strip .lbl { font-size: 11px; font-weight: 700; color: var(--super-blue); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+.curated-strip .files { display: flex; gap: 8px; flex-wrap: wrap; }
+.curated-strip .files span {
+  background: #fff; border: 1px solid var(--ice-blue); border-radius: 4px;
+  padding: 3px 9px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--midnight);
+}
+
+.exec-strip {
+  background: var(--gray-900); border-radius: 8px; padding: 12px;
+  display: flex; gap: 12px; align-items: center;
+}
+.exec-strip .lbl { font-size: 11px; font-weight: 700; color: var(--gold); letter-spacing: 1px; text-transform: uppercase; }
+.exec-strip .desc { font-size: 13px; color: var(--ice-blue); }
+
+/* ────────────────── Read/Write split visual ────────────────── */
+.split {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: stretch;
+}
+.split-side {
+  background: #fff; border: 1px solid var(--gray-200);
+  border-radius: 12px; padding: 18px; min-height: 200px;
+  display: flex; flex-direction: column;
+}
+.split-side.write { border-left: 4px solid var(--super-blue); }
+.split-side.read  { border-left: 4px solid var(--amber); }
+.split-side .role { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.split-side.write .role { color: var(--super-blue); }
+.split-side.read  .role { color: var(--amber); }
+.split-side h3 { font-size: 18px; font-weight: 700; color: var(--gray-900); margin: 4px 0 10px; }
+.split-side p { font-size: 13.5px; line-height: 1.5; color: var(--gray-600); }
+.split-side ul { list-style: none; margin-top: 8px; }
+.split-side li { font-size: 13px; padding: 2px 0 2px 14px; position: relative; color: var(--gray-700); }
+.split-side li::before {
+  content: ''; position: absolute; left: 0; top: 9px;
+  width: 4px; height: 4px; border-radius: 50%; background: var(--gray-400);
+}
+.split-link {
+  display: flex; align-items: center; justify-content: center;
+  width: 60px; flex-direction: column; color: var(--gray-500); font-size: 11px;
+  font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase;
+}
+.split-link .arrow { font-size: 28px; line-height: 1; color: var(--super-blue); }
+
+/* ────────────────── ACT IV provocation ────────────────── */
+.provocation-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.provocation {
+  background: #fff; border: 1px solid var(--gray-200); border-radius: 12px;
+  padding: 16px; position: relative; overflow: hidden;
+}
+.provocation::before {
+  content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 4px;
+  background: var(--super-blue);
+}
+.provocation .label { font-size: 10.5px; font-weight: 700; color: var(--gray-500); letter-spacing: 0.8px; text-transform: uppercase; }
+.provocation h3 { font-size: 16px; font-weight: 700; color: var(--gray-900); margin: 4px 0 8px; line-height: 1.3; }
+.provocation p { font-size: 13px; color: var(--gray-700); line-height: 1.5; }
+
+/* ────────────────── Two clocks ────────────────── */
+.two-clocks { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 8px; }
+.clock {
+  background: #fff; border: 1px solid var(--gray-200); border-radius: 14px;
+  padding: 22px; position: relative; overflow: hidden;
+}
+.clock--state { border-top: 4px solid var(--gray-500); }
+.clock--event { border-top: 4px solid var(--super-blue); background: linear-gradient(180deg, #ffffff 0%, var(--pale-blue) 100%); }
+.clock .label { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--gray-500); }
+.clock--event .label { color: var(--super-blue); }
+.clock .clockface {
+  display: flex; align-items: center; gap: 14px; margin: 12px 0 14px;
+}
+.clock .ring {
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 3px solid var(--gray-300); position: relative; flex-shrink: 0;
+}
+.clock .ring::before, .clock .ring::after {
+  content: ''; position: absolute; left: 50%; top: 50%;
+  background: var(--gray-700); transform-origin: 0 0;
+}
+.clock .ring::before { width: 2px; height: 12px; transform: translate(-1px, -12px); }
+.clock .ring::after  { width: 2px; height: 8px;  transform: translate(-1px, 0px) rotate(90deg); }
+.clock--event .ring { border-color: var(--super-blue); }
+.clock--event .ring::before, .clock--event .ring::after { background: var(--super-blue); }
+.clock h3 { font-size: 22px; font-weight: 700; color: var(--gray-900); margin: 0; line-height: 1.15; text-transform: none; letter-spacing: 0; }
+.clock p { font-size: 14px; color: var(--gray-700); line-height: 1.5; margin: 0 0 8px; }
+.clock .examples { font-size: 12.5px; color: var(--gray-500); display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.clock .examples span {
+  background: var(--gray-100); border: 1px solid var(--gray-200);
+  border-radius: 14px; padding: 3px 10px;
+}
+.clock--event .examples span { background: var(--pale-blue); border-color: var(--ice-blue); color: var(--super-blue); }
+
+/* ────────────────── Loop banner (simplified Karpathy) ────────────────── */
+.loop-banner {
+  background: #fff; border: 1px solid var(--ice-blue); border-radius: 14px;
+  padding: 26px 28px 30px; position: relative;
+}
+.loop-banner .step-row {
+  display: grid; grid-template-columns: 1fr 28px 1fr 28px 1fr; gap: 0; align-items: stretch;
+}
+.loop-step {
+  background: var(--pale-blue); border: 2px solid var(--super-blue); border-radius: 12px;
+  padding: 16px 14px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.loop-step .num { font-size: 11px; font-weight: 700; color: var(--super-blue); letter-spacing: 1.4px; margin-bottom: 4px; }
+.loop-step .name { font-size: 19px; font-weight: 700; color: var(--gray-900); }
+.loop-step .desc { font-size: 12.5px; color: var(--gray-600); margin-top: 4px; line-height: 1.35; }
+.loop-arr {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; color: var(--super-blue); font-weight: 700;
+}
+.loop-return {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--ice-blue);
+  font-size: 13.5px; color: var(--super-blue); font-weight: 600;
+}
+.loop-return .arr-back {
+  display: inline-block; transform: scaleX(-1); font-size: 18px;
+}
+
+/* ────────────────── Architecture stack ────────────────── */
+.arch-wrap {
+  display: grid; grid-template-columns: 1fr 220px; gap: 18px; align-items: start;
+}
+.arch-stack { display: flex; flex-direction: column; gap: 6px; }
+.arch-layer {
+  background: #fff; border: 1px solid var(--gray-200); border-radius: 10px;
+  padding: 11px 16px; position: relative;
+}
+.arch-layer .layer-label {
+  font-size: 9.5px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase;
+  color: var(--gray-500); margin-bottom: 3px;
+}
+.arch-layer h3 {
+  font-size: 14px; font-weight: 700; color: var(--gray-900); margin: 0 0 5px;
+  text-transform: none; letter-spacing: 0;
+}
+.arch-layer .components { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; }
+.arch-layer .comp {
+  background: var(--gray-100); border: 1px solid var(--gray-200);
+  border-radius: 4px; padding: 2px 8px; font-size: 11px; color: var(--gray-700);
+  font-weight: 500; line-height: 1.5;
+}
+.arch-layer.harness {
+  border-left: 4px solid var(--super-blue);
+  background: linear-gradient(180deg, #ffffff 0%, var(--pale-blue) 100%);
+}
+.arch-layer.harness .comp { background: #fff; border-color: var(--ice-blue); color: var(--super-blue); }
+.arch-layer.memory { border-left: 4px solid var(--forest-green); }
+.arch-layer.memory .comp { background: var(--mint-bg); border-color: #BBF7D0; color: var(--forest-green); }
+.arch-layer.ingestion { border-left: 4px solid var(--amber); }
+.arch-layer.ingestion .comp { background: #FEF3C7; border-color: #FDE68A; color: #92400E; }
+.arch-layer.data { border-left: 4px solid var(--coral); }
+.arch-layer.data .comp { background: var(--coral-bg); border-color: #FECACA; color: #B91C1C; }
+.arch-layer.ui { border-left: 4px solid #7E22CE; }
+.arch-layer.ui .comp { background: #F3E8FF; border-color: #E9D5FF; color: #7E22CE; }
+.arch-arrow {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; color: var(--gray-400); margin: -2px 0; line-height: 1;
+}
+.arch-cron {
+  background: linear-gradient(180deg, #0a0e1a 0%, #1a1f2e 100%);
+  border: 1px solid #1f2937; border-radius: 12px;
+  padding: 16px 14px; color: #fff;
+}
+.arch-cron .badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(244, 63, 94, 0.15); border: 1px solid rgba(244, 63, 94, 0.4);
+  color: #fb7185; padding: 3px 9px; border-radius: 12px;
+  font-size: 9.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.arch-cron .badge .dot {
+  width: 6px; height: 6px; border-radius: 50%; background: #fb7185;
+  box-shadow: 0 0 6px #fb7185;
+}
+.arch-cron h4 {
+  color: #fff; font-size: 14.5px; font-weight: 700; margin: 0 0 5px;
+  text-transform: none; letter-spacing: 0;
+}
+.arch-cron p { color: #9ca3af; font-size: 11.5px; line-height: 1.45; margin: 0 0 10px; }
+.arch-cron .cron-list { list-style: none; padding: 0; margin: 8px 0 0; }
+.arch-cron .cron-list li {
+  font-size: 10.5px; color: #d1d5db; padding: 2px 0 2px 16px; position: relative;
+  font-family: 'JetBrains Mono', 'Menlo', monospace;
+}
+.arch-cron .cron-list li::before {
+  content: '⏱'; position: absolute; left: 0; top: 2px; color: #fb7185; font-size: 10px;
+}
+.arch-cron .cron-loop {
+  margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(244, 63, 94, 0.3);
+  font-size: 10.5px; color: #fb7185; text-align: center; font-weight: 600;
+}
+
+/* ────────────────── Tree snapshot (base knowledge base) ────────────────── */
+.tree-snapshot {
+  background: #0a0e1a; color: #e4e4e7;
+  border-radius: 12px; padding: 22px 24px;
+  font-family: 'JetBrains Mono', 'Menlo', monospace;
+  font-size: 12px; line-height: 1.7; overflow-x: auto;
+  border: 1px solid #1f2937; white-space: pre;
+}
+.tree-snapshot .folder { color: #93c5fd; font-weight: 500; }
+.tree-snapshot .file { color: #d1d5db; }
+.tree-snapshot .marker { color: #fcd34d; font-weight: 500; }
+.tree-snapshot .comment { color: #6b7280; }
+.tree-snapshot .key { color: #fbbf24; font-weight: 600; }
+.tree-layers { display: flex; flex-direction: column; gap: 10px; }
+.tree-layers .layer {
+  background: #fff; border: 1px solid var(--gray-200); border-radius: 8px;
+  padding: 11px 14px; border-left: 4px solid var(--super-blue);
+}
+.tree-layers .layer.workspace { border-left-color: var(--amber); }
+.tree-layers .layer.memory { border-left-color: var(--forest-green); }
+.tree-layers .layer h4 {
+  font-size: 13.5px; font-weight: 700; color: var(--gray-900); margin: 0;
+  text-transform: none; letter-spacing: 0;
+}
+.tree-layers .layer p { font-size: 12.5px; color: var(--gray-600); margin: 2px 0 0; line-height: 1.45; }
+
+/* ────────────────── Living memory panel (autonomous loop) ────────────────── */
+.living-panel {
+  background: #0a0e1a; border: 1px solid #1f2937; border-radius: 14px;
+  padding: 22px 26px 24px; color: #e4e4e7;
+}
+.live-tag {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.3);
+  color: #fb7185; padding: 4px 12px; border-radius: 14px;
+  font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase;
+}
+.live-tag .pulse {
+  width: 7px; height: 7px; border-radius: 50%; background: #fb7185;
+  box-shadow: 0 0 8px #fb7185;
+}
+.living-panel h3 {
+  color: #fff; font-size: 22px; font-weight: 700; margin: 12px 0 6px;
+  text-transform: none; letter-spacing: 0;
+}
+.living-panel .desc-line {
+  color: #9ca3af; font-size: 13px; line-height: 1.55; margin: 0 0 22px; max-width: 92%;
+}
+.flow-row {
+  display: grid; grid-template-columns: 1fr 28px 1fr 28px 1fr;
+  gap: 0; align-items: start; margin-bottom: 22px;
+}
+.flow-node {
+  display: flex; flex-direction: column; align-items: center; text-align: center; padding: 4px 8px;
+}
+.flow-node .icon {
+  width: 46px; height: 46px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin-bottom: 8px;
+}
+.flow-node .icon.blue { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+.flow-node .icon.purple { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
+.flow-node .icon.amber { background: rgba(251, 146, 60, 0.15); color: #fb923c; }
+.flow-node .label { font-size: 10.5px; font-weight: 700; letter-spacing: 1.4px; color: #fff; text-transform: uppercase; }
+.flow-node .desc-sm { font-size: 11.5px; color: #9ca3af; margin-top: 4px; line-height: 1.4; }
+.flow-node .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; justify-content: center; }
+.flow-node .chips .chip { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); color: #d1d5db; font-size: 10.5px; padding: 2px 7px; border-radius: 4px; }
+.flow-arr-dark { color: #6b7280; font-size: 18px; text-align: center; align-self: center; margin-top: 16px; }
+.dest-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.dest-card {
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px; padding: 15px 18px;
+}
+.dest-card.memory { border-color: rgba(168, 85, 247, 0.3); }
+.dest-card.knowledge { border-color: rgba(34, 197, 94, 0.3); }
+.dest-card .role-tag { font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
+.dest-card.memory .role-tag { color: #c084fc; }
+.dest-card.knowledge .role-tag { color: #4ade80; }
+.dest-card h4 {
+  color: #fff; font-size: 16px; font-weight: 700; margin: 4px 0 8px;
+  font-family: 'JetBrains Mono', 'Menlo', monospace;
+  text-transform: none; letter-spacing: 0;
+}
+.dest-card p { color: #9ca3af; font-size: 12px; line-height: 1.5; margin: 0 0 8px; }
+.dest-card ul { list-style: none; padding: 0; margin: 0; }
+.dest-card li { font-size: 11.5px; color: #d1d5db; padding: 2px 0; }
+.dest-card li code { color: #60a5fa; background: transparent; padding: 0; }
+.living-footer {
+  margin-top: 18px; text-align: center;
+  background: rgba(244, 63, 94, 0.08); border: 1px solid rgba(244, 63, 94, 0.2);
+  color: #fb7185; padding: 8px 16px; border-radius: 14px;
+  font-size: 12.5px; font-weight: 600;
+}
+
+/* ────────────────── PRD compare (cold vs context-rich) ────────────────── */
+.prd-compare {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+}
+.prd-card {
+  background: #fff; border: 1px solid var(--gray-200); border-radius: 12px;
+  padding: 18px 18px 16px; display: flex; flex-direction: column;
+  position: relative; overflow: hidden;
+}
+.prd-card.cold { border-top: 4px solid var(--coral); }
+.prd-card.rich { border-top: 4px solid var(--forest-green); }
+.prd-card .lbl {
+  font-size: 10.5px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.prd-card.cold .lbl { color: var(--coral); }
+.prd-card.rich .lbl { color: var(--forest-green); }
+.prd-card .ctx-line {
+  font-size: 11.5px; color: var(--gray-500); font-style: italic; margin-bottom: 14px;
+}
+.prd-card h3 {
+  font-size: 15px; font-weight: 700; color: var(--gray-900); margin: 0 0 10px;
+  text-transform: none; letter-spacing: 0;
+}
+.prd-card .section {
+  font-size: 12.5px; line-height: 1.5; margin-bottom: 9px;
+}
+.prd-card .section .num {
+  font-weight: 700; color: var(--gray-900); font-size: 12.5px;
+}
+.prd-card .section .body {
+  color: var(--gray-700);
+}
+.prd-card.cold .section .body em { color: var(--gray-400); font-style: italic; }
+.prd-card .src-chip {
+  display: inline-block; padding: 1px 6px; border-radius: 4px;
+  font-size: 11.5px; font-weight: 500; line-height: 1.4;
+  background: var(--pale-blue); color: var(--super-blue);
+  border: 1px solid var(--ice-blue);
+}
+.prd-card .src-chip.cust  { background: #F3E8FF; color: #7E22CE; border-color: #E9D5FF; }
+.prd-card .src-chip.strat { background: #FEF3C7; color: #92400E; border-color: #FDE68A; }
+.prd-card .src-chip.road  { background: #DBEAFE; color: #1D4ED8; border-color: #BFDBFE; }
+.prd-card .src-chip.agnt  { background: #DCFCE7; color: var(--forest-green); border-color: #BBF7D0; }
+.prd-card .voc {
+  background: #FEFCE8; border-left: 3px solid var(--gold); padding: 6px 10px;
+  border-radius: 4px; font-size: 11.5px; color: var(--gray-700); margin: 4px 0 8px;
+}
+.prd-card .src-strip {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin-top: auto; padding-top: 12px; border-top: 1px dashed var(--gray-200);
+  font-size: 11px;
+}
+.prd-card .src-strip .file {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 8px; border-radius: 4px; font-weight: 500;
+}
+.prd-card .src-strip .dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.prd-card .verdict {
+  margin-top: 10px; padding: 10px 12px; border-radius: 6px; font-size: 12px;
+  font-weight: 500;
+}
+.prd-card.cold .verdict {
+  background: var(--coral-bg); color: #B91C1C; border: 1px solid #FECACA;
+}
+.prd-card.rich .verdict {
+  background: var(--mint-bg); color: var(--forest-green); border: 1px solid #BBF7D0;
+}
+
+/* ────────────────── Citation footer ────────────────── */
+.citation {
+  margin-top: auto; padding-top: 16px; border-top: 1px solid var(--gray-200);
+  font-size: 11.5px; color: var(--gray-500); font-style: italic;
+}
+.citation a { color: var(--super-blue); text-decoration: none; }
+.citation strong { font-style: normal; color: var(--gray-700); font-weight: 600; }
+
+/* ────────────────── Context graph mini ────────────────── */
+.cg {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;
+  background: #fff; border: 1px solid var(--gray-200); border-radius: 12px; padding: 18px;
+}
+.cg-node {
+  background: var(--pale-blue); border: 1px solid var(--ice-blue); border-radius: 8px;
+  padding: 10px 12px; text-align: center;
+}
+.cg-node .lbl { font-size: 10px; font-weight: 700; color: var(--super-blue); letter-spacing: 0.8px; text-transform: uppercase; }
+.cg-node .name { font-size: 13px; font-weight: 600; color: var(--gray-900); margin-top: 2px; }
+
+/* ────────────────── Part 1 / Part 2 ────────────────── */
+.parts { display: grid; grid-template-columns: 1fr 60px 1fr; gap: 16px; align-items: stretch; }
+.part {
+  background: #fff; border: 1px solid var(--gray-200); border-radius: 14px;
+  padding: 22px; display: flex; flex-direction: column;
+}
+.part .badge {
+  display: inline-block; font-size: 10.5px; font-weight: 700;
+  letter-spacing: 1.2px; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 14px; align-self: flex-start; margin-bottom: 10px;
+}
+.part--one .badge { background: var(--gray-100); color: var(--gray-600); }
+.part--two .badge { background: var(--pale-blue); color: var(--super-blue); }
+.part--two { border-color: var(--ice-blue); border-left: 4px solid var(--super-blue); }
+.part h3 { font-size: 20px; font-weight: 700; color: var(--gray-900); margin-bottom: 10px; text-transform: none; letter-spacing: 0; }
+.part p { font-size: 14px; color: var(--gray-700); line-height: 1.5; }
+.part-arrow {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; color: var(--super-blue); font-weight: 700;
+}
+
+/* ────────────────── Page chrome ────────────────── */
+.page-num {
+  position: absolute; bottom: 18px; right: 22px;
+  font-size: 11px; color: var(--gray-400); font-weight: 600;
+  letter-spacing: 1px; font-family: 'JetBrains Mono', monospace;
+}
+.slide--title .page-num, .slide--closing .page-num { color: rgba(255,255,255,0.55); }
+
+/* ────────────────── Nav ────────────────── */
+.nav {
+  position: fixed; bottom: 14px; right: 20px;
+  display: flex; align-items: center; gap: 8px; z-index: 100;
+  background: rgba(15, 23, 41, 0.55); backdrop-filter: blur(8px);
+  padding: 4px 8px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1);
+  opacity: 0.55; transition: opacity 0.2s;
+}
+.nav:hover { opacity: 1; }
+.nav button {
+  width: 26px; height: 26px; border-radius: 50%; border: none;
+  background: var(--super-blue); color: #fff; font-size: 13px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: transform 0.15s;
+}
+.nav button:hover { transform: scale(1.08); }
+.nav button:disabled { opacity: 0.3; cursor: default; transform: none; }
+.slide-counter {
+  font-size: 11px; color: rgba(255,255,255,0.75); font-weight: 600;
+  min-width: 48px; text-align: center; font-family: 'JetBrains Mono', monospace;
+}
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 1 — TITLE
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="slide slide--title active" data-slide="0">
+  <div class="slide-inner">
+    <div class="eyebrow">Experiment · April 2026</div>
+    <h1>Building your team's<br><span class="accent">context graph.</span></h1>
+    <p class="lede">
+      Every organization has critical know-how scattered across people's heads, chat threads, tickets, dashboards, and databases. Agents can't operate like that. We think every company in the world is going to need a new primitive &mdash; a living map of how the company works that turns its own artifacts into an executable context graph for AI.
+    </p>
+    <div class="author">Hardik Tiwari &middot; Product Manager &middot; Tools for the next decade of work</div>
+    <div class="page-num">01</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 2 — THE FRAGMENTATION TAX
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="slide slide--content" data-slide="1">
+  <div class="slide-inner">
+    <div class="kicker">The problem</div>
+    <h1>The <span class="accent">fragmentation tax</span><br>every company pays.</h1>
+    <p class="sub">
+      Strategy lives in a doc updated two quarters ago. Customer signal is scattered across chat threads. Experiment learnings are buried in pages no one reopens. Metric definitions drift between dashboards and product specs. The reasoning behind decisions rarely becomes part of the system — so teams repeatedly rebuild context from scratch.
+    </p>
+
+    <div class="cols cols--bias-left" style="margin-top: 4px">
+      <div class="thesis-diagram">
+        <div class="fragments-grid">
+          <div class="fragment"><span class="icon">Heads</span>Tribal knowledge<br>in senior ICs</div>
+          <div class="fragment"><span class="icon">Chat</span>Decisions, debates,<br>"why did we&hellip;"</div>
+          <div class="fragment"><span class="icon">Tickets</span>Customer pain,<br>workarounds</div>
+          <div class="fragment"><span class="icon">Docs</span>Stale wikis,<br>orphaned briefs</div>
+          <div class="fragment"><span class="icon">DBs</span>Metrics behind<br>a dashboard URL</div>
+          <div class="fragment"><span class="icon">Code</span>PR comments,<br>commit messages</div>
+          <div class="fragment"><span class="icon">Calls</span>Recordings nobody<br>re-watches</div>
+          <div class="fragment coral"><span class="icon">Result</span>An agent reads<br>almost none of this</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card card--coral">
+          <h3>What it costs</h3>
+          <ul>
+            <li>Hours/day for every IC just gathering context across surfaces</li>
+            <li>Every new hire restarts the discovery from zero</li>
+            <li>The same questions get answered weekly; answers never compound</li>
+            <li><strong>And every new AI agent inherits this same maze &mdash; minus the tribal knowledge to navigate it.</strong></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Agent-worker POV: put the audience in the agent's shoes -->
+    <div style="margin-top: 16px; padding: 14px 18px; background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%); border-radius: 10px; color: #fff; display: grid; grid-template-columns: 132px 1fr; gap: 18px; align-items: center">
+      <div style="font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); line-height: 1.4; border-right: 1px solid rgba(255,255,255,0.18); padding-right: 14px">
+        Be the agent<br>worker for<br>30 seconds
+      </div>
+      <div style="font-size: 13px; line-height: 1.6">
+        <strong style="color: #fff">"Why did we lose 30% of our deals last month?"</strong> &rarr; The agent pulls the CRM &mdash; gets the deals, the dollar amounts, the close dates. <strong style="color: #FCA5A5">The "why" isn't in the CRM.</strong> It has two options: fabricate a clean diagnosis ("pricing pressure, probably") and earn a thumbs-up, or admit defeat and get unplugged. Same maze for "where's the churn signal," "should we re-price tier 3," "what's our retention story." <em style="color: rgba(255,255,255,0.75)">The model isn't broken &mdash; the substrate is missing. This is why agents fail silently or hallucinate confidently.</em>
+      </div>
+    </div>
+
+    <div class="citation">
+      Cited: <strong>Sachin Gupta &amp; Hardik Tiwari</strong>, <em>"PM OS: Giving AI the Context Product Teams Already Have"</em> (Medium, Mar 2026) &mdash; coined the "fragmentation tax" framing.
+    </div>
+    <div class="page-num">02</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 3 — THE FRAGMENTED CONTEXT LAYER (analyst proof)
+     ═══════════════════════════════════════════════════════════════ -->
+<style>
+  /* ────────────────── Three context silos ────────────────── */
+  .silos { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 6px; }
+  .silo {
+    border-radius: 10px; padding: 16px 16px 14px;
+    background: #fff;
+    display: flex; flex-direction: column; gap: 10px;
+    position: relative;
+    border: 1px solid var(--gray-200);
+    border-top: 4px solid var(--gray-300);
+  }
+  .silo--biz   { border-top-color: var(--super-blue); }
+  .silo--data  { border-top-color: var(--coral); }
+  .silo--tools { border-top-color: #F59E0B; }
+
+  .silo .silo-tag {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .silo--biz   .silo-tag { color: var(--super-blue); }
+  .silo--data  .silo-tag { color: #B91C1C; }
+  .silo--tools .silo-tag { color: #B45309; }
+
+  .silo h4 { font-size: 16px; font-weight: 700; color: var(--gray-900); margin: 0; line-height: 1.25; }
+  .silo .ask { font-size: 12px; color: var(--gray-600); font-style: italic; line-height: 1.45; }
+  .silo .lives-in {
+    font-size: 10.5px; font-weight: 700; color: var(--gray-500);
+    text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px;
+  }
+  .silo ul.scattered { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 5px; }
+  .silo ul.scattered li {
+    font-size: 11.5px; color: var(--gray-700); line-height: 1.4;
+    padding: 5px 8px; border-radius: 5px; background: var(--gray-50);
+    border-left: 2px solid var(--gray-300);
+    display: flex; justify-content: space-between; gap: 6px;
+  }
+  .silo--biz   ul.scattered li { border-left-color: var(--super-blue); }
+  .silo--data  ul.scattered li { border-left-color: var(--coral); }
+  .silo--tools ul.scattered li { border-left-color: #F59E0B; }
+  .silo ul.scattered li .stale { font-size: 9.5px; color: #B91C1C; font-weight: 600; white-space: nowrap; }
+
+  .silo .owner-line {
+    font-size: 10.5px; color: var(--gray-500); margin-top: auto; padding-top: 6px;
+    border-top: 1px dashed var(--gray-200); font-style: italic;
+  }
+
+  /* ────────────────── Cost timeline ────────────────── */
+  .cost-panel {
+    margin-top: 16px;
+    background: linear-gradient(135deg, #FFF7ED 0%, #FEF2F2 100%);
+    border: 1px solid #FECACA;
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 18px;
+    align-items: center;
+  }
+  .cost-panel .timeline { display: flex; gap: 6px; align-items: stretch; }
+  .cost-panel .seg {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: #fff;
+    border: 1px solid var(--gray-200);
+    display: flex; flex-direction: column; gap: 2px;
+    min-width: 0;
+  }
+  .cost-panel .seg.gather { border-top: 3px solid var(--coral); }
+  .cost-panel .seg.gather:nth-of-type(1) { border-top-color: var(--super-blue); }
+  .cost-panel .seg.gather:nth-of-type(3) { border-top-color: #F59E0B; }
+  .cost-panel .seg.work   { border-top: 3px solid var(--green); background: #ECFDF5; }
+  .cost-panel .seg .when {
+    font-size: 9.5px; font-weight: 700; color: var(--gray-500);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .cost-panel .seg .what { font-size: 11px; color: var(--gray-800); line-height: 1.35; font-weight: 600; }
+  .cost-panel .seg .what em { color: var(--gray-600); font-style: normal; font-weight: 400; display: block; font-size: 10px; margin-top: 2px; }
+
+  .cost-panel .stat {
+    text-align: right; padding-left: 8px; border-left: 1px solid #FECACA;
+    min-width: 180px;
+  }
+  .cost-panel .stat .big {
+    font-size: 30px; font-weight: 800; color: #B91C1C; line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .cost-panel .stat .lbl { font-size: 11px; color: var(--gray-600); margin-top: 4px; line-height: 1.35; }
+  .cost-panel .stat .lbl strong { color: var(--gray-900); }
+
+  /* ────────────────── Punchline footer ────────────────── */
+  .agent-punchline {
+    margin-top: 14px; padding: 12px 16px;
+    background: var(--gray-900); color: #fff;
+    border-radius: 8px;
+    font-size: 13px; line-height: 1.5;
+  }
+  .agent-punchline strong { color: #FCA5A5; }
+</style>
+<div class="slide slide--content" data-slide="2">
+  <div class="slide-inner">
+    <div class="kicker">The diagnosis</div>
+    <h1>Today's context layer is <span class="accent">fragmented.</span><br>It was never built for agents &mdash; or for humans, really.</h1>
+    <p class="sub">
+      To answer one cross-cutting question, a knowledge worker needs three different contexts at once: <strong>business context</strong> (what does this mean and why does it matter), <strong>data context</strong> (which tables, which definitions, which joins), and <strong>tools context</strong> (how to actually run it). Today these sit in three separate worlds, owned by three different teams, with no common surface.
+    </p>
+
+    <div class="silos" style="margin-top: 14px">
+      <div class="silo silo--biz">
+        <div class="silo-tag">Context 1 &middot; Business</div>
+        <h4>Business context</h4>
+        <div class="ask">"What does this metric mean? Why does it matter? What's the strategy here?"</div>
+        <div class="lives-in">Lives in</div>
+        <ul class="scattered">
+          <li><span>Strategy doc</span><span class="stale">last updated Q2</span></li>
+          <li><span>PM's Slack DMs</span><span class="stale">unsearchable</span></li>
+          <li><span>Roadmap deck</span><span class="stale">v17 final</span></li>
+          <li><span>Customer themes</span><span class="stale">owner left</span></li>
+        </ul>
+        <div class="owner-line">Owner: Product / Strategy</div>
+      </div>
+      <div class="silo silo--data">
+        <div class="silo-tag">Context 2 &middot; Data</div>
+        <h4>Data context</h4>
+        <div class="ask">"Which table? Which column? What's the join? What's the right filter?"</div>
+        <div class="lives-in">Lives in</div>
+        <ul class="scattered">
+          <li><span>Data catalog</span><span class="stale">60% coverage</span></li>
+          <li><span>DDL / column comments</span><span class="stale">sparse</span></li>
+          <li><span>Tribal knowledge</span><span class="stale">"ask Alex"</span></li>
+          <li><span>Legacy Confluence</span><span class="stale">2 yrs old</span></li>
+        </ul>
+        <div class="owner-line">Owner: Data Platform / Analytics</div>
+      </div>
+      <div class="silo silo--tools">
+        <div class="silo-tag">Context 3 &middot; Tools</div>
+        <h4>Tools context</h4>
+        <div class="ask">"How do I run this? Which warehouse? Which notebook? What permissions?"</div>
+        <div class="lives-in">Lives in</div>
+        <ul class="scattered">
+          <li><span>Onboarding wiki</span><span class="stale">out of date</span></li>
+          <li><span>Notebook templates</span><span class="stale">in someone's gist</span></li>
+          <li><span>Permissions ticket</span><span class="stale">3-day SLA</span></li>
+          <li><span>dbt models / dashboards</span><span class="stale">several deprecated</span></li>
+        </ul>
+        <div class="owner-line">Owner: Data Eng / IT / DevEx</div>
+      </div>
+    </div>
+
+    <p style="margin-top: 18px; color: var(--gray-600); font-size: 14px; text-align: center">
+      <em>Three contexts. Three owners. Three substrates. No common surface. <strong style="color: var(--gray-900)">Next slide: what this costs in practice.</strong></em>
+    </p>
+
+    <div class="page-num">03</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 4 — WHAT FRAGMENTATION COSTS (analyst proof)
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="slide slide--content" data-slide="3">
+  <div class="slide-inner">
+    <div class="kicker">What it costs in practice</div>
+    <h1>One analyst. <span class="accent">Two days.</span><br>Two hours of actual analysis.</h1>
+    <p class="sub">
+      A real example: a PM asks for a "quick correlation analysis" between a feature and an outcome metric. Should be a Tuesday afternoon. Instead it takes <strong>two full days</strong> &mdash; not because the analysis is hard, but because the three contexts (business, data, tools) live in separate worlds and the analyst becomes the human bridge between them.
+    </p>
+
+    <!-- Concrete cost: 1 analyst, 2 days, "small" correlation analysis -->
+    <div class="cost-panel" style="margin-top: 18px">
+      <div>
+        <div style="font-size: 11px; font-weight: 700; color: #B91C1C; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px">The journey &middot; "Run a small correlation analysis"</div>
+        <div class="timeline">
+          <div class="seg gather">
+            <div class="when">Day 1 AM &middot; Business</div>
+            <div class="what">Find the metric definition <em>Slack the PM. Wait. Read 4 pages of strategy doc to understand the framing.</em></div>
+          </div>
+          <div class="seg gather">
+            <div class="when">Day 1 PM &middot; Data</div>
+            <div class="what">Find the right tables <em>Skim column comments. Run 6 exploratory queries to figure out the join.</em></div>
+          </div>
+          <div class="seg gather">
+            <div class="when">Day 2 AM &middot; Tools</div>
+            <div class="what">Permissions, notebook, models <em>File the ticket. Track down a notebook template. Patch three deprecated dbt models.</em></div>
+          </div>
+          <div class="seg work">
+            <div class="when">Day 2 PM &middot; Analysis</div>
+            <div class="what">Run the actual analysis <em>~2 hours of real work. The answer the PM wanted.</em></div>
+          </div>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="big">14 : 2</div>
+        <div class="lbl"><strong>Hours of context-gathering</strong> vs. <strong>hours of analysis.</strong> One analyst. Two days. Small question.</div>
+      </div>
+    </div>
+
+    <div class="agent-punchline" style="margin-top: 18px">
+      <strong>And agents make this worse, not better.</strong> An LLM can't DM the PM, can't read the un-indexed strategy doc, can't file a permissions ticket and wait three days. Without a unified context layer, agents inherit the same fragmentation &mdash; minus the analyst's tribal knowledge to bridge it. They fail silently or fabricate confidently. <em>The substrate has to change first.</em>
+    </div>
+
+    <div class="page-num">04</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 5 — COLD PROMPT vs CONTEXT-RICH PROMPT
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="slide slide--content" data-slide="4">
+  <div class="slide-inner">
+    <div class="kicker">What this actually does to output quality &middot; the impact, before the architecture</div>
+    <h1>Same prompt. Same skill. <span class="accent">Different substrate.</span></h1>
+    <p class="sub">
+      Both columns use the identical PRD-writing skill against the identical prompt: <em>"Create a PRD for a quarterly cash-flow forecaster."</em> The only difference is what the agent has access to underneath. <strong style="color: var(--super-blue)">Don't worry about the file names yet</strong> &mdash; the substrate is the next-half of this talk. For now, focus on what changes in the output.
+    </p>
+
+    <div class="prd-compare" style="margin-top: 6px">
+      <div class="prd-card cold">
+        <div class="lbl">Cold &middot; skill only</div>
+        <div class="ctx-line">no AGENTS.md, no knowledge layer, no customer data</div>
+        <h3>PRD: Cash-Flow Forecaster</h3>
+        <div class="section"><span class="num">1. Problem (D4D)</span><br><span class="body"><em>I am</em> an SMB operator. <em>I am trying to</em> predict my cash position. <em>But</em> I don't have visibility. <em>Because</em> data lives in multiple systems. <em>Which makes me feel</em> anxious.</span></div>
+        <div class="section"><span class="num">2. Business Goals</span><br><span class="body">Increase engagement &middot; Improve satisfaction &middot; Reduce churn</span></div>
+        <div class="section"><span class="num">3. Customer Segments</span><br><span class="body">SMBs (TBD) &middot; Mid-market (TBD)</span></div>
+        <div class="section"><span class="num">4. Success Metrics</span><br><span class="body">Adoption rate &middot; NPS &middot; Retention</span></div>
+        <div class="section"><span class="num">5. Open Questions</span><br><span class="body">What does success look like? Who's the persona? What's the timeline?</span></div>
+        <div style="font-size: 11.5px; color: var(--gray-400); font-style: italic; margin: 4px 0 8px">&hellip;proceeds to fill 8 more sections with the same generic placeholders.</div>
+        <div class="verdict">&times; Followed the template. Filled placeholders. Could be for any company, any product.</div>
+      </div>
+
+      <div class="prd-card rich">
+        <div class="lbl">Context-rich &middot; skill + repo</div>
+        <div class="ctx-line">+ AGENTS.md + knowledge/projects/ + customer/ + strategy/ + roadmap.md</div>
+        <h3>PRD: Cash-Flow Forecaster &mdash; FinanceOS Pro v2</h3>
+        <div class="section"><span class="num">1. Problem (D4D)</span><br><span class="body"><em>I am</em> a <span class="src-chip">Series-B SaaS founder on FinanceOS Pro</span> ( <span class="src-chip">org_size = 50-200</span>, <span class="src-chip">tier = 'pro'</span> ). <em>I am trying to</em> predict 13-week cash position weekly Apr&ndash;Dec. <em>But</em> I bookmark a spreadsheet, guess on AR collection timing, get caught off guard by burn &mdash; <span class="src-chip cust">FinanceOS doesn't connect AR aging with subscription churn signals</span>. Some retreat to <span class="src-chip cust">Mosaic</span>.</span></div>
+        <div class="voc">VOC: <em>"I never know if I should hire next month &mdash; I just guess and hope."</em> &mdash; Q1 founder survey</div>
+        <div class="section"><span class="num">2. Business Goals</span><br><span class="body">Primary: <span class="src-chip strat">Pro-tier expansion (CFO-led teams, Q3-Q4)</span> &middot; Hypothesis: forecast accuracy &rarr; upsell to Pro Plus</span></div>
+        <div class="section"><span class="num">3. Customer Segments</span><br><span class="body"><span class="src-chip cust">Series-B SaaS, 50-200 ICs (P0, ~XX% of base)</span> &middot; <span class="src-chip cust">Series-A SaaS (P1)</span></span></div>
+        <div class="section"><span class="num">4. Success Metrics</span><br><span class="body">Primary: weekly active forecasts per Pro org</span></div>
+        <div class="section"><span class="num">5. Open Questions</span><br><span class="body">Pro-only or Pro Plus too? Available in which billing geos?</span></div>
+        <div class="src-strip">
+          <span class="file"><span class="dot" style="background: #DCFCE7"></span>AGENTS.md</span>
+          <span class="file"><span class="dot" style="background: #F3E8FF"></span>knowledge/customer/</span>
+          <span class="file"><span class="dot" style="background: #FEF3C7"></span>knowledge/strategy/</span>
+          <span class="file"><span class="dot" style="background: #DBEAFE"></span>knowledge/product/roadmap.md</span>
+          <span class="file"><span class="dot" style="background: #DBEAFE"></span>knowledge/strategy/competitors/</span>
+          <span class="file"><span class="dot" style="background: #DBEAFE"></span>projects/forecaster/metrics</span>
+        </div>
+        <div class="verdict">&check; Same skill, same template. Filled with <em>your</em> product, customers, metrics, and roadmap.</div>
+      </div>
+    </div>
+
+    <p style="margin-top: 16px; color: var(--gray-600); font-size: 13.5px; text-align: center">
+      <em>This is the difference an executable context graph makes &mdash; not a smarter model, the same model with a structured substrate underneath.</em>
+    </p>
+
+    <div class="page-num">05</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 6 — DATA ANALYSIS EXAMPLE (Deduction Finder, real)
+     ═══════════════════════════════════════════════════════════════ -->
+<style>
+  /* Reuses .prd-compare / .prd-card / .src-chip / .src-strip / .verdict */
+  /* Adds light styling for SQL/result blocks specific to the DA example */
+  .prd-card .sql-mini {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px; color: var(--gray-700); line-height: 1.55;
+    background: var(--gray-50); border-radius: 5px; padding: 7px 9px;
+    border: 1px solid var(--gray-200); margin: 4px 0;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .prd-card .sql-mini .kw { color: var(--super-blue); font-weight: 700; }
+  .prd-card .sql-mini .err { color: #B91C1C; font-weight: 700; }
+  .prd-card .result-row {
+    display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: baseline;
+    padding: 4px 8px; border-radius: 4px; margin: 2px 0;
+    font-size: 11.5px; color: var(--gray-700);
+  }
+  .prd-card .result-row.headline { background: #ECFDF5; color: var(--gray-900); font-weight: 600; }
+  .prd-card .result-row .num-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums; color: var(--gray-900); font-weight: 700;
+  }
+  .prd-card .result-row.headline .num-val { color: var(--forest-green); font-size: 13px; }
+  .prd-card .caveat {
+    margin-top: 6px; padding: 6px 8px; border-radius: 4px;
+    background: #FEF3C7; border-left: 3px solid #F59E0B;
+    font-size: 10.5px; color: #78350F; line-height: 1.45;
+  }
+</style>
+<div class="slide slide--content" data-slide="5">
+  <div class="slide-inner">
+    <div class="kicker">Same idea, on a real PM data ask &middot; one more wow before we go inside</div>
+    <h1>Same prompt. Same skill. <span class="accent">Different substrate.</span><br><span style="font-size: 18px; font-weight: 500; color: var(--gray-600); font-style: italic">A real lift analysis &mdash; "Feature&nbsp;X" on the conversion outcome metric. (Numbers anonymized; structure is real.)</span></h1>
+    <p class="sub">
+      Same setup, this time on a data-analysis ask: <em>"Do customers who use <strong>Feature&nbsp;X</strong> have different outcomes than customers who don't? Pull the analysis."</em> Look at the cohort, the table picks, the test, the headline &mdash; same model, very different work product.
+    </p>
+
+    <div class="prd-compare" style="margin-top: 6px">
+      <!-- COLD: skill only, no substrate -->
+      <div class="prd-card cold">
+        <div class="lbl">Cold &middot; skill only</div>
+        <div class="ctx-line">no event catalog, no saved queries, no PM preferences, no past readouts</div>
+        <h3>Plan: Feature X vs outcome metric</h3>
+        <div class="section"><span class="num">1. Cohort</span><br><span class="body">"All customers who used Feature X vs all who didn't." <em>Doesn't know the assisted-vs-self-serve split exists; mixes both populations into one cohort.</em></span></div>
+        <div class="section"><span class="num">2. Tables guessed</span><br><span class="body"><code>fact_users</code>, <code>fact_outcomes</code>, <code>fact_events</code> &mdash; <em>none of these exist.</em> Asks for "the customer table" in chat.</span></div>
+        <div class="section"><span class="num">3. "Used Feature X" definition</span><br><span class="body">"Anyone who saw any Feature X screen." <em>Counts onramp impressions as adoption (overstates by ~3&times;).</em></span></div>
+        <div class="section"><span class="num">4. Statistical test</span><br><span class="body">"Pull rows to pandas, run a Welch t-test on the means."</span>
+          <div class="sql-mini"><span class="kw">SELECT</span> user_id, outcome <span class="kw">FROM</span> ... <span class="err">-- ~260K row export blocked by access policy</span></div>
+        </div>
+        <div class="section"><span class="num">5. Output framing</span><br><span class="body">"Feature X users have <strong>~2.7&times; the mean outcome</strong> of non-users." <em>Mean of non-user cohort is dominated by extreme-value outliers; the headline is misleading.</em></span></div>
+        <div style="font-size: 11.5px; color: var(--gray-400); font-style: italic; margin: 4px 0 8px">&hellip;no caveat about selection bias. No segment breakdown. No statistical significance.</div>
+        <div class="verdict">&times; Wrong cohort, wrong table, wrong test, misleading headline. Analyst rebuilds it from scratch.</div>
+      </div>
+
+      <!-- CONTEXT-RICH: skill + repo -->
+      <div class="prd-card rich">
+        <div class="lbl">Context-rich &middot; skill + repo</div>
+        <div class="ctx-line">+ AGENTS.md + event catalog + saved queries + past PM readouts + decision traces</div>
+        <h3>Readout: Feature X lift on outcome metric &mdash; FY24 self-serve cohort</h3>
+        <div class="section"><span class="num">1. Cohort</span><br><span class="body"><span class="src-chip strat">Self-serve only</span> (DIY product line) &middot; n &approx; <strong>260K</strong> FY24 completers. <span class="src-chip cust">Assisted cohort explicitly excluded</span> &mdash; expert-led capture is a different pathway.</span></div>
+        <div class="section"><span class="num">2. Tables (from catalog)</span><br><span class="body"><span class="src-chip road">analytics.product_master</span> &middot; <span class="src-chip road">analytics.daily_outcomes</span> &middot; <span class="src-chip road">analytics.event_stream</span></span></div>
+        <div class="section"><span class="num">3. "Used Feature X" definition</span><br><span class="body">Reached <code>feature_x_summary</code> screen &mdash; the end-of-flow confirmation step from the canonical flow: <em>landing &rarr; setup &rarr; activity &rarr; <strong>summary</strong> &rarr; confirmation</em>. <span class="src-chip cust">Per prior PM call (decision-trace, last sprint)</span>.</span></div>
+        <div class="section"><span class="num">4. Statistical test</span><br><span class="body">Mann-Whitney U via SQL <span class="src-chip agnt">(saved-query pattern)</span> &mdash; ranks computed in-warehouse, no row export needed.</span>
+          <div class="sql-mini"><span class="kw">RANK</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> outcome_value) ... <span class="kw">SELECT</span> z_score <span class="kw">FROM</span> agg</div>
+        </div>
+        <div class="section"><span class="num">5. Headline (medians, not means)</span>
+          <div class="result-row headline"><span>Median outcome lift, Feature X vs non-users</span><span class="num-val">~+38%</span></div>
+          <div class="result-row"><span>Feature X adoption among completers</span><span class="num-val">~6% (~15K)</span></div>
+          <div class="result-row"><span>Mann-Whitney z-score</span><span class="num-val">z &gt; 20 &middot; p &lt; 0.001</span></div>
+          <div class="result-row"><span>Lift in lowest-revenue segment (largest)</span><span class="num-val">~+42%</span></div>
+        </div>
+        <div class="caveat"><strong>Selection bias caveat (auto-included):</strong> Feature X is opt-in. Treat as upper bound; matched-cohort analysis flagged as the next step. <em>Caveat required by AGENTS.md preference: "always flag selection bias on opt-in features."</em></div>
+        <div class="src-strip">
+          <span class="file"><span class="dot" style="background: #DCFCE7"></span>AGENTS.md</span>
+          <span class="file"><span class="dot" style="background: #DBEAFE"></span>data/context-graph/catalog.yaml</span>
+          <span class="file"><span class="dot" style="background: #DBEAFE"></span>data/_queries/feature_x_*.sql</span>
+          <span class="file"><span class="dot" style="background: #F3E8FF"></span>knowledge/data/transcript-dashboard.md</span>
+          <span class="file"><span class="dot" style="background: #FEF3C7"></span>past readouts (workspace/drafts)</span>
+          <span class="file"><span class="dot" style="background: #DCFCE7"></span>decision-trace (last sprint)</span>
+        </div>
+        <div class="verdict">&check; Right cohort, right table, right test, honest headline, caveats included. Ready for review in one pass.</div>
+      </div>
+    </div>
+
+    <p style="margin-top: 14px; color: var(--gray-600); font-size: 13.5px; text-align: center">
+      <em>Same model. Same skill. The substrate is what turns "guessing analysis" into "publishable readout." The right column is a real analysis &mdash; the substrate is what made it 2 hours instead of 2 days. <strong>Numbers rounded / cohort labels generalized for external sharing.</strong></em>
+    </p>
+
+    <div class="page-num">06</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 7 — WHY NOW (three shifts make this finally solvable)
+     ═══════════════════════════════════════════════════════════════ -->
+<style>
+  /* ─── Why-now slide ─── */
+  .shifts {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 18px; margin-top: 22px;
+  }
+  .shift {
+    background: #fff;
+    border: 1px solid var(--gray-200);
+    border-radius: 10px;
+    padding: 18px 18px 16px;
+    display: flex; flex-direction: column; gap: 12px;
+    position: relative;
+    border-top: 4px solid var(--super-blue);
+  }
+  .shift:nth-child(2) { border-top-color: var(--green); }
+  .shift:nth-child(3) { border-top-color: var(--gold); }
+  .shift .shift-num {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+    color: var(--super-blue); text-transform: uppercase;
+  }
+  .shift:nth-child(2) .shift-num { color: var(--green); }
+  .shift:nth-child(3) .shift-num { color: #B45309; }
+  .shift h4 {
+    font-size: 17px; font-weight: 700; color: var(--gray-900);
+    margin: 0; line-height: 1.3;
+  }
+  .shift .shift-now {
+    font-size: 13px; color: var(--gray-700); line-height: 1.55;
+  }
+  .shift .shift-now strong { color: var(--gray-900); }
+  .shift .shift-proof {
+    margin-top: auto; padding-top: 10px;
+    border-top: 1px dashed var(--gray-200);
+    font-size: 11.5px; color: var(--gray-500); font-style: italic; line-height: 1.5;
+  }
+
+  .why-bridge {
+    margin-top: 22px; padding: 14px 20px;
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+    color: #fff; border-radius: 10px;
+    display: flex; gap: 14px; align-items: center;
+    font-size: 14px; line-height: 1.55;
+  }
+  .why-bridge .arrow {
+    font-size: 24px; color: var(--gold); font-weight: 800;
+    line-height: 1;
+  }
+  .why-bridge strong { color: var(--gold); }
+</style>
+<div class="slide slide--content" data-slide="6">
+  <div class="slide-inner">
+    <div class="kicker">Why now</div>
+    <h1>Why this is <span class="accent">finally solvable.</span></h1>
+    <p class="sub">
+      Three shifts in the last 24 months change the economics of the substrate. Each on its own is interesting. <strong>Stacked, they flip the maintainer from human to machine</strong> &mdash; which is what every prior attempt got wrong.
+    </p>
+
+    <!-- Three shifts that flip the economics -->
+    <div class="shifts">
+      <div class="shift">
+        <div class="shift-num">Shift 01 &middot; The reader/writer</div>
+        <h4>LLMs that <em>read</em> and <em>write</em> structured artifacts.</h4>
+        <div class="shift-now">A model reads the Slack thread, the call transcript, the data, the strategy doc &mdash; and writes a clean markdown decision trace back into the repo. <strong>Same model. Both sides.</strong></div>
+        <div class="shift-proof">Why it matters: the substrate can finally maintain itself between human touchpoints.</div>
+      </div>
+
+      <div class="shift">
+        <div class="shift-num">Shift 02 &middot; The harness</div>
+        <h4>Coding-agent harnesses, ported to <em>knowledge work</em>.</h4>
+        <div class="shift-now">Cursor / Claude Code give you skills, MCP, sub-agents, hooks, scheduled jobs &mdash; out of the box. <strong>The same harness built for code is the harness for knowledge.</strong></div>
+        <div class="shift-proof">Why it matters: no new infra to build. The plumbing already exists, just aimed at a new substrate.</div>
+      </div>
+
+      <div class="shift">
+        <div class="shift-num">Shift 03 &middot; The substrate</div>
+        <h4>Markdown + git: the <em>universal</em> machine-readable format.</h4>
+        <div class="shift-now">Markdown is what every LLM was trained on. Git gives you versioning, review, lineage, rollback &mdash; for free. <strong>Cheap. Portable. AI-native.</strong></div>
+        <div class="shift-proof">Why it matters: every company already has the substrate. The work is in <em>how</em> they organize it.</div>
+      </div>
+    </div>
+
+    <div class="why-bridge">
+      <div class="arrow">&rarr;</div>
+      <div>
+        <strong>All three landed at once.</strong> A reader/writer model, a harness that wraps it, and a substrate they both speak. <em>You just saw what they unlock &mdash; here's the stack underneath that makes it work.</em>
+      </div>
+    </div>
+
+    <div class="page-num">07</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 8 — REFERENCE ARCHITECTURE
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="slide slide--content" data-slide="7">
+  <div class="slide-inner">
+    <div class="kicker">The whole stack on one slide</div>
+    <h1>Six layers. <span class="accent">One self-updating system.</span></h1>
+    <p class="sub">
+      The pattern runs on commodity components today. No new platform, no new vendor. A vertical stack with bidirectional flow between layers, and a scheduler on the side that keeps the substrate alive between sessions.
+    </p>
+
+    <div class="arch-wrap" style="margin-top: 8px">
+      <div class="arch-stack">
+        <div class="arch-layer ui">
+          <div class="layer-label">Layer 6 &middot; Conversation / Work UI</div>
+          <h3>Where the human types &mdash; the only surface anyone sees</h3>
+          <div class="components">
+            <span class="comp">Cursor IDE</span>
+            <span class="comp">Claude Code CLI</span>
+            <span class="comp">Custom chat surfaces</span>
+            <span class="comp">Slack DM</span>
+          </div>
+        </div>
+
+        <div class="arch-arrow">&#x21C5;</div>
+
+        <div class="arch-layer harness" style="position: relative; box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.4), 0 6px 20px rgba(35, 108, 255, 0.12);">
+          <div style="position: absolute; top: -10px; right: 14px; background: var(--gold); color: #1a1a1a; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 3px 10px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.15)">&#9733; The unlock</div>
+          <div class="layer-label">Layer 5 &middot; AI Harness &mdash; the brain of the system</div>
+          <h3>LLM + capabilities, wired to the substrate</h3>
+          <div class="components">
+            <span class="comp">Search</span>
+            <span class="comp">Working memory</span>
+            <span class="comp">Tool use</span>
+            <span class="comp">MCP servers</span>
+            <span class="comp">Skills</span>
+            <span class="comp">Sub-agents</span>
+            <span class="comp">Hooks</span>
+            <span class="comp">Slash commands</span>
+            <span class="comp">Plan mode</span>
+          </div>
+          <div style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--ice-blue); font-size: 12px; color: var(--gray-700); line-height: 1.45">
+            <strong style="color: var(--super-blue)">We borrow Cursor's coding harness for knowledge work.</strong> These primitives &mdash; search, working memory, tool use, MCP, skills, sub-agents, hooks &mdash; were built so AI could write code. Turns out they're <em>exactly</em> what's needed to operate a knowledge base. Knowledge workers get the same step-change coders did, without anyone building a new platform.
+          </div>
+        </div>
+
+        <div class="arch-arrow">&#x21C5;</div>
+
+        <div class="arch-layer memory">
+          <div class="layer-label">Layer 4 &middot; Memory &mdash; what the harness reads &amp; writes</div>
+          <h3>Knowledge graph + Data graph</h3>
+          <div class="components">
+            <span class="comp">AGENTS.md (auto-loaded)</span>
+            <span class="comp">knowledge/projects/</span>
+            <span class="comp">brief / updates / metrics</span>
+            <span class="comp">decision traces</span>
+            <span class="comp">INDEX.md</span>
+            <span class="comp" style="background: #FFFBEB; border-color: #FDE68A; color: #92400E">Semantic models</span>
+            <span class="comp" style="background: #FFFBEB; border-color: #FDE68A; color: #92400E">Lineage / quality</span>
+            <span class="comp" style="background: #FFFBEB; border-color: #FDE68A; color: #92400E">MCP for SQL</span>
+          </div>
+        </div>
+
+        <div class="arch-arrow">&uarr;</div>
+
+        <div class="arch-layer ingestion">
+          <div class="layer-label">Layer 2 &middot; Ingestion &mdash; LLM cleanup</div>
+          <h3>Only what earns the storage bar gets through</h3>
+          <div class="components">
+            <span class="comp">Normalize</span>
+            <span class="comp">Dedup</span>
+            <span class="comp">Classify</span>
+            <span class="comp">Storage rubric</span>
+            <span class="comp">MCP connectors</span>
+            <span class="comp">Confidence tagging</span>
+          </div>
+        </div>
+
+        <div class="arch-arrow">&uarr;</div>
+
+        <div class="arch-layer data">
+          <div class="layer-label">Layer 1 &middot; Data sources &mdash; where work gets done</div>
+          <h3>The signal already exists; nobody changes how they work</h3>
+          <div class="components">
+            <span class="comp">Slack</span>
+            <span class="comp">Zoom transcripts</span>
+            <span class="comp">Meeting notes</span>
+            <span class="comp">Google Docs</span>
+            <span class="comp">Jira / Linear</span>
+            <span class="comp">Snowflake / Databricks / BigQuery</span>
+            <span class="comp">Data lake (S3 / GCS)</span>
+            <span class="comp">Dashboards</span>
+            <span class="comp">Email / Tickets</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-cron">
+        <div class="badge"><span class="dot"></span> Layer 3 &middot; Scheduler</div>
+        <h4>Cron jobs<br>for self-update</h4>
+        <p>Fires the Ingestion &rarr; Memory write-back path between every conversation. Each job is a markdown instruction file with storage rubric, dedup, and cooldown.</p>
+        <ul class="cron-list">
+          <li>/slack-sync &middot; 4:58 PM</li>
+          <li>/metrics-refresh &middot; 7 AM</li>
+          <li>/planday &middot; 8:30 AM</li>
+          <li>/eod-status &middot; 5 PM</li>
+          <li>/continual-learning &middot; post-session</li>
+          <li>/drift-check &middot; nightly</li>
+        </ul>
+        <div class="cron-loop">&#x21BB; Keeps the substrate alive between sessions</div>
+      </div>
+    </div>
+
+    <p style="margin-top: 14px; color: var(--gray-600); font-size: 13px; text-align: center">
+      <em>None of these layers require a new platform. Every component is commodity today &mdash; which is why the pattern can show up in any company that decides to build it.</em>
+    </p>
+
+    <div class="page-num">08</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 9 — THE CONTEXT GRAPH
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="slide slide--content" data-slide="8">
+  <div class="slide-inner">
+    <div class="kicker">When traces accumulate &middot; the missing half</div>
+    <h1>The context graph has <span class="accent">two halves.</span><br>Both have to compound.</h1>
+    <p class="sub">
+      The <em>knowledge half</em> is what humans decided and wrote &mdash; briefs, decisions, updates. The <em>data half</em> is the semantic layer over the warehouse &mdash; what every metric means, where it came from, whether it can be trusted. Without one, agents read narratives but can't reason about numbers. Without the other, agents query data but don't know what it means. The executable context graph is the product of the two.
+    </p>
+
+    <div style="display: grid; grid-template-columns: 1fr 56px 1fr; gap: 8px; margin-top: 12px; align-items: stretch">
+      <div style="background: linear-gradient(180deg, #ffffff 0%, var(--pale-blue) 100%); border: 1px solid var(--ice-blue); border-radius: 12px; padding: 16px 20px">
+        <div style="font-size: 10.5px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--super-blue); margin-bottom: 3px">Knowledge half &middot; markdown layer</div>
+        <h4 style="font-size: 15px; font-weight: 700; color: var(--gray-900); margin: 0 0 10px; text-transform: none; letter-spacing: 0">What humans decided &amp; wrote</h4>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+          <div class="cg-node"><div class="lbl">Strategy</div><div class="name">Vision &middot; bets</div></div>
+          <div class="cg-node"><div class="lbl">Customer</div><div class="name">Segments &middot; signals</div></div>
+          <div class="cg-node"><div class="lbl">Decisions</div><div class="name">Traces &middot; alternatives</div></div>
+          <div class="cg-node"><div class="lbl">Experiments</div><div class="name">Hypotheses &middot; results</div></div>
+        </div>
+        <div style="font-size: 11px; color: var(--gray-500); margin-top: 10px; font-style: italic; text-align: center">briefs &middot; updates &middot; metrics &middot; feedback themes</div>
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: center; font-size: 32px; color: var(--gray-400); font-weight: 700">&times;</div>
+
+      <div style="background: linear-gradient(180deg, #ffffff 0%, #FEF3C7 100%); border: 1px solid #FDE68A; border-radius: 12px; padding: 16px 20px">
+        <div style="font-size: 10.5px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: #92400E; margin-bottom: 3px">Data half &middot; semantic layer</div>
+        <h4 style="font-size: 15px; font-weight: 700; color: var(--gray-900); margin: 0 0 10px; text-transform: none; letter-spacing: 0">What systems actually contain</h4>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+          <div class="cg-node" style="background: #FFFBEB; border-color: #FDE68A"><div class="lbl" style="color: #92400E">Semantic model</div><div class="name">What metrics mean</div></div>
+          <div class="cg-node" style="background: #FFFBEB; border-color: #FDE68A"><div class="lbl" style="color: #92400E">Lineage</div><div class="name">Where numbers come from</div></div>
+          <div class="cg-node" style="background: #FFFBEB; border-color: #FDE68A"><div class="lbl" style="color: #92400E">Quality scores</div><div class="name">Can this be trusted</div></div>
+          <div class="cg-node" style="background: #FFFBEB; border-color: #FDE68A"><div class="lbl" style="color: #92400E">Policies</div><div class="name">Who can read what</div></div>
+        </div>
+        <div style="font-size: 11px; color: var(--gray-500); margin-top: 10px; font-style: italic; text-align: center">Snowflake &middot; Databricks &middot; BigQuery &middot; MCP for SQL</div>
+      </div>
+    </div>
+
+    <p style="font-size: 13px; color: var(--gray-500); text-align: center; margin-top: 8px"><em>Knowledge &times; Data = the executable context graph. The most valuable reasoning happens at the edges <strong>across</strong> the two halves.</em></p>
+
+    <div class="cols cols--3 spaced" style="margin-top: 12px">
+      <div class="card card--blue card--pad-sm">
+        <h3>Strategy &rarr; Semantic model</h3>
+        <p>"How are we doing on X?" The agent gets the definition (knowledge) <em>and</em> the number (data) in one answer.</p>
+      </div>
+      <div class="card card--mint card--pad-sm">
+        <h3>Decision &rarr; Lineage</h3>
+        <p>"Why did this metric change?" The graph walks from the decision trace to the column to the upstream pipeline. Audit trail for free.</p>
+      </div>
+      <div class="card card--amber card--pad-sm">
+        <h3>Feedback &rarr; Quality flag</h3>
+        <p>Customer pain traced to a broken pipeline becomes a data-quality flag. The next agent knows not to trust that table until it's fixed.</p>
+      </div>
+    </div>
+
+    <div class="citation">
+      Cited: <strong>Jaya Gupta</strong> on context graphs (graph layer, not wiki layer) &middot; <strong>Atlan's Context Lakehouse</strong> framing &mdash; <a href="https://atlan.com/activate/">atlan.com/activate</a> &mdash; for the operational data half: semantic models, lineage, governance, MCP-served SQL.
+    </div>
+    <div class="page-num">09</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 10 — THE BASE KNOWLEDGE BASE (snapshot)
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="slide slide--content" data-slide="9">
+  <div class="slide-inner">
+    <div class="kicker">The substrate &middot; what the base looks like</div>
+    <h1>One repo. Plain markdown.<br>Three layers, one source of <span class="accent">truth.</span></h1>
+    <p class="sub">
+      Before agents can stay current, you need a substrate that's worth staying current with. The base is a directory of markdown files in git &mdash; readable by an LLM, by any human teammate, on any device. Same files, every surface, no sync layer.
+    </p>
+
+    <div class="cols cols--bias-left" style="gap: 22px; margin-top: 8px">
+<div class="tree-snapshot">pm-os/
+├── <span class="folder">knowledge/</span>                              <span class="marker">&larr; CURATED LAYER (product truth)</span>
+│   ├── <span class="folder">projects/</span>
+│   │   ├── <span class="folder">project-alpha/</span>
+│   │   │   ├── <span class="file">brief.md</span>          <span class="comment"># What is this product</span>
+│   │   │   ├── <span class="file">updates.md</span>        <span class="comment"># What changed, newest first</span>
+│   │   │   ├── <span class="file">metrics.md</span>        <span class="comment"># Dated snapshots of key numbers</span>
+│   │   │   └── <span class="folder">experiments/</span>     <span class="comment"># Hypothesis, results, decisions</span>
+│   │   ├── <span class="folder">project-beta/</span>
+│   │   │   └── ...
+│   ├── <span class="folder">product/</span>
+│   │   └── <span class="file">roadmap.md</span>           <span class="comment"># Portfolio roadmap, priorities, dates</span>
+│   └── <span class="folder">data/</span>
+│       ├── <span class="file">experiment-log.md</span>    <span class="comment"># All experiments across projects</span>
+│       └── <span class="file">transcript-dashboard.md</span>  <span class="comment"># Customer feedback themes + counts</span>
+│
+├── <span class="folder">workspace/</span>                              <span class="marker">&larr; WORKSPACE LAYER (agent sandbox)</span>
+│   └── <span class="folder">llm/</span>
+│       ├── <span class="folder">ingest/</span>              <span class="comment"># Raw clips, papers, exports</span>
+│       ├── <span class="folder">compiled/</span>            <span class="comment"># Auto-generated wikis, concept notes</span>
+│       ├── <span class="folder">outputs/</span>             <span class="comment"># Q&amp;A artifacts, slide drafts, plots</span>
+│       └── <span class="folder">lint/</span>                <span class="comment"># Health check reports</span>
+│
+├── <span class="folder">scheduler/</span>                              <span class="comment"># Cron-driven agent automation</span>
+├── <span class="folder">.cursor/</span>
+│   ├── <span class="folder">commands/</span>                <span class="comment"># Slash commands (planday, slack-sync...)</span>
+│   └── <span class="folder">hooks/state/</span>             <span class="comment"># Cooldown files, processing indexes</span>
+│
+└── <span class="key">AGENTS.md</span>                               <span class="comment"># Persistent memory (loaded every turn)</span></div>
+
+      <div class="tree-layers">
+        <div class="layer">
+          <h4>Curated layer &middot; product truth</h4>
+          <p>The canonical record. Project briefs, updates, metrics, roadmap. What humans cite, what agents trust by default.</p>
+        </div>
+        <div class="layer workspace">
+          <h4>Workspace layer &middot; agent sandbox</h4>
+          <p>Where raw inputs land and exploratory outputs accumulate. Agents work freely here; nothing pollutes the curated layer until it earns the storage bar.</p>
+        </div>
+        <div class="layer memory">
+          <h4>AGENTS.md &middot; persistent memory</h4>
+          <p>Auto-injected into every conversation. Holds learned preferences and durable workspace facts. Compounds across sessions, every time the agent is used.</p>
+        </div>
+        <div class="card card--blue card--pad-sm" style="margin-top: 6px">
+          <p style="font-size: 13px; margin: 0; line-height: 1.5"><strong>Why three layers, not one?</strong> Separating <em>raw</em>, <em>curated</em>, and <em>memory</em> is what lets agents write back without contaminating the canon. The storage bar lives at the boundary between sandbox and truth.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-num">10</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 11 — FROM CONTEXT TO MEMORY (Part 1 → Part 2)
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="slide slide--content" data-slide="10">
+  <div class="slide-inner">
+    <div class="kicker">The shift</div>
+    <h1>From <span class="accent">context</span> to <span class="accent">memory.</span></h1>
+    <p class="sub">
+      The first wave of "AI for the company" was about giving agents the context that already existed. The next wave is about making that context <em>live</em> &mdash; fed by how the team actually communicates, written back by the agents themselves, governed by rules that keep the curated layer trustworthy.
+    </p>
+
+    <div class="parts" style="margin-top: 12px">
+      <div class="part part--one">
+        <span class="badge">Part 1 &middot; Where most are today</span>
+        <h3>A static context layer</h3>
+        <p style="margin-bottom: 8px">A human writes the wiki. Agents read what humans wrote. The system gives generic outputs unless the human keeps every brief, metric, and preference current by hand.</p>
+        <ul style="list-style: none; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--gray-200)">
+          <li style="font-size: 13px; color: var(--gray-600); padding: 3px 0">&bull; Knowledge decays as soon as it's written</li>
+          <li style="font-size: 13px; color: var(--gray-600); padding: 3px 0">&bull; Corrections never stick across sessions</li>
+          <li style="font-size: 13px; color: var(--gray-600); padding: 3px 0">&bull; Maintenance cost grows with surface area</li>
+        </ul>
+      </div>
+      <div class="part-arrow">&rarr;</div>
+      <div class="part part--two">
+        <span class="badge">Part 2 &middot; Where this is going</span>
+        <h3>A self-updating memory system</h3>
+        <p style="margin-bottom: 8px">Agents write, curate, and compound the knowledge layer on a schedule. The team doesn't change how it works. The system absorbs signal from chat, dashboards, and docs, then files it where it belongs &mdash; under explicit governance.</p>
+        <ul style="list-style: none; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--ice-blue)">
+          <li style="font-size: 13px; color: var(--gray-700); padding: 3px 0">&bull; Knowledge compounds the longer the system runs</li>
+          <li style="font-size: 13px; color: var(--gray-700); padding: 3px 0">&bull; Corrections persist as durable preferences</li>
+          <li style="font-size: 13px; color: var(--gray-700); padding: 3px 0">&bull; The vault is always current; the human reads, agents write</li>
+        </ul>
+      </div>
+    </div>
+
+    <p style="margin-top: 14px; color: var(--gray-600); font-size: 13.5px; text-align: center">
+      <em>Next slide: how the autonomous loop fills <strong>two</strong> memory tiers &mdash; personal and organizational.</em>
+    </p>
+
+    <div class="citation">
+      Cited: <strong>Hardik Tiwari</strong>, <em>"A Self-Updating Knowledge Base for your PM OS"</em> (LinkedIn, Apr 2026) &mdash; for the Part 1 / Part 2 framing.
+    </div>
+    <div class="page-num">11</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 12 — LIVING CONTEXT GRAPH (two memory tiers)
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="slide slide--content" data-slide="11">
+  <div class="slide-inner">
+    <div class="kicker">The substrate goes from static to self-updating</div>
+    <h1>Personal memory <span class="accent">+</span> organizational memory.<br>One loop fills <span class="accent">both.</span></h1>
+    <p class="sub">
+      Everything we've shown so far &mdash; the substrate, the graph, the decision traces &mdash; works whether a human types into it or not. <strong>This is the slide where it starts updating itself.</strong> An autonomous workflow runs between sessions and writes to <em>two distinct tiers</em> &mdash; one scoped to <em>you</em> (your agent's working memory), one scoped to <em>the team</em> (the curated repo). Both compound on every cycle. Both load on every session.
+    </p>
+
+    <div class="living-panel" style="margin-top: 8px">
+      <div class="live-tag"><span class="pulse"></span> Runs automatically between sessions</div>
+      <h3>Mine new signal &rarr; route to the right tier</h3>
+
+      <div class="flow-row">
+        <div class="flow-node">
+          <div class="icon blue">&#x1F4AC;</div>
+          <div class="label">Conversations</div>
+          <div class="desc-sm">Saved as transcripts<br>automatically</div>
+          <div class="chips">
+            <span class="chip"># Slack</span>
+            <span class="chip">Jira</span>
+            <span class="chip">Docs</span>
+            <span class="chip">Data</span>
+          </div>
+        </div>
+        <div class="flow-arr-dark">&rarr;</div>
+        <div class="flow-node">
+          <div class="icon purple">&#x26CF;</div>
+          <div class="label">Mine</div>
+          <div class="desc-sm">Incremental &mdash; only<br>processes new signals</div>
+        </div>
+        <div class="flow-arr-dark">&rarr;</div>
+        <div class="flow-node">
+          <div class="icon amber">&#x1F4C1;</div>
+          <div class="label">Route &amp; write</div>
+          <div class="desc-sm">Two destinations<br>by scope &darr;</div>
+        </div>
+      </div>
+
+      <!-- Two memory tiers, explicitly labelled -->
+      <div class="dest-row" style="margin-top: 18px">
+        <div class="dest-card memory" style="position: relative">
+          <div style="position: absolute; top: -10px; left: 14px; background: linear-gradient(135deg, #a855f7, #7c3aed); color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 4px; text-transform: uppercase">Tier 1 &middot; Personal memory stack</div>
+          <div class="role-tag" style="margin-top: 6px">&larr; Scope: just you</div>
+          <h4>AGENTS.md</h4>
+          <p>Auto-loaded into every conversation <em>you</em> start. Compounds across <em>your</em> sessions. Lives in your local agent config &mdash; teammates have their own.</p>
+          <ul>
+            <li><code>Learned Preferences</code> &mdash; "Don't assume numbers"</li>
+            <li><code>Learned Facts</code> &mdash; your shortcuts, your file paths</li>
+            <li><code>continual-learning</code> hook &mdash; runs after every session</li>
+          </ul>
+          <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(168, 85, 247, 0.3); font-size: 11.5px; color: #c084fc; font-style: italic; line-height: 1.5">
+            Why it matters: the agent stops repeating <em>your</em> mistakes. Your individual productivity compounds.
+          </div>
+        </div>
+
+        <div class="dest-card knowledge" style="position: relative">
+          <div style="position: absolute; top: -10px; left: 14px; background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 4px; text-transform: uppercase">Tier 2 &middot; Organizational memory layer</div>
+          <div class="role-tag" style="margin-top: 6px">&larr; Scope: the whole team</div>
+          <h4>knowledge/projects/</h4>
+          <p>Versioned in git. Read by every teammate. Read by every agent on every session, regardless of who's running it. Reviewed via PR.</p>
+          <ul>
+            <li><code>brief.md</code> &mdash; what this product is</li>
+            <li><code>updates.md</code> &mdash; decisions, learnings (newest first)</li>
+            <li><code>metrics.md</code> &mdash; dated performance snapshots</li>
+            <li><code>decision-traces/</code> &mdash; why we did what we did</li>
+          </ul>
+          <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(34, 197, 94, 0.3); font-size: 11.5px; color: #4ade80; font-style: italic; line-height: 1.5">
+            Why it matters: the team stops re-litigating settled questions. Collective knowledge compounds.
+          </div>
+        </div>
+      </div>
+
+      <!-- Relationship banner -->
+      <div style="margin-top: 16px; padding: 13px 18px; background: rgba(251, 113, 133, 0.08); border: 1px solid rgba(251, 113, 133, 0.3); border-radius: 8px; font-size: 12.5px; color: #fda4af; line-height: 1.55; text-align: center">
+        <strong style="color: #fff">Personal &harr; organizational is a one-way ratchet.</strong> A correction you made yesterday lives in <em>your</em> AGENTS.md tomorrow. When a personal preference proves broadly useful, it graduates to the organizational layer via PR &mdash; and now the whole team's agents inherit it.
+      </div>
+
+      <div class="living-footer">
+        &#x21BB; Next session starts smarter &mdash; both tiers, every teammate, every agent
+      </div>
+    </div>
+
+    <div class="citation">
+      Cited: <strong>Hardik Tiwari</strong>, <em>PM OS Part 2</em> &mdash; the two-tier memory model (personal stack + organizational layer, written autonomously) is the unit that makes the context graph <em>live</em>.
+    </div>
+    <div class="page-num">12</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 13 — DECISION TRACES (from "what" to "what + why + so-what")
+     ═══════════════════════════════════════════════════════════════ -->
+<style>
+  /* ────────────────── From → To layout ────────────────── */
+  .ft-row { display: grid; grid-template-columns: 1fr 44px 1.25fr; gap: 14px; align-items: stretch; margin-top: 8px; }
+  .ft-card {
+    border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;
+    border: 1px solid var(--gray-200); background: #fff;
+  }
+  .ft-card .ft-tag {
+    display: inline-block; align-self: flex-start;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 4px;
+  }
+  .ft-card.from { background: var(--gray-50); border: 1px dashed var(--gray-300); }
+  .ft-card.from .ft-tag { background: var(--gray-200); color: var(--gray-700); }
+  .ft-card.to   { border: 1px solid var(--ice-blue); background: var(--pale-blue-2); border-left: 4px solid var(--super-blue); }
+  .ft-card.to .ft-tag { background: var(--super-blue); color: #fff; }
+
+  .ft-card h4 { font-size: 14px; font-weight: 700; color: var(--gray-900); margin: 0; }
+  .ft-card .ft-sub { font-size: 11.5px; color: var(--gray-600); font-style: italic; line-height: 1.45; margin: -2px 0 4px; }
+
+  /* FROM "scattered artifacts" mini-cards */
+  .ft-scatter { display: flex; flex-direction: column; gap: 6px; }
+  .scrap {
+    background: #fff; border: 1px solid var(--gray-200); border-radius: 6px;
+    padding: 7px 10px; font-size: 11px; color: var(--gray-700); line-height: 1.4;
+  }
+  .scrap .src {
+    display: inline-block; font-size: 9.5px; font-weight: 700; color: var(--gray-500);
+    text-transform: uppercase; letter-spacing: 0.06em; margin-right: 6px;
+    background: var(--gray-100); padding: 1px 5px; border-radius: 3px;
+  }
+  .ft-card.from .lost {
+    margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--gray-300);
+    font-size: 11px; color: #B91C1C; line-height: 1.45;
+  }
+  .ft-card.from .lost strong { color: #991B1B; }
+
+  /* TO "trace" structured block */
+  .trace-block {
+    background: #fff; border: 1px solid var(--ice-blue); border-radius: 6px;
+    padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px; line-height: 1.6; color: var(--gray-800);
+  }
+  .trace-block .key { color: var(--super-blue); font-weight: 700; display: block; margin-top: 6px; font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase; }
+  .trace-block .key:first-child { margin-top: 0; }
+  .trace-block .val { display: block; padding-left: 0; }
+  .trace-block .pick { color: #B45309; font-weight: 700; }
+
+  /* The arrow between FROM and TO */
+  .ft-arrow {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: var(--super-blue); gap: 4px;
+  }
+  .ft-arrow .glyph { font-size: 28px; line-height: 1; }
+  .ft-arrow .lbl { font-size: 9px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--super-blue); writing-mode: vertical-rl; transform: rotate(180deg); margin-top: 4px; }
+
+  /* Bottom 2-up "why this matters" */
+  .so-what { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .so-what .sw {
+    background: #fff; border: 1px solid var(--gray-200); border-radius: 8px;
+    padding: 11px 14px;
+  }
+  .so-what .sw.humans { border-left: 4px solid var(--green); }
+  .so-what .sw.agents { border-left: 4px solid #a855f7; }
+  .so-what .sw .sw-tag {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .so-what .sw.humans .sw-tag { color: var(--green); }
+  .so-what .sw.agents .sw-tag { color: #a855f7; }
+  .so-what .sw p { font-size: 12px; color: var(--gray-700); line-height: 1.5; margin: 0; }
+  .so-what .sw p strong { color: var(--gray-900); }
+</style>
+<div class="slide slide--content" data-slide="12">
+  <div class="slide-inner">
+    <div class="kicker">The unit of memory</div>
+    <h1>From <span class="accent">"what we decided"</span> &rarr; to <span class="accent">"what, why, and so-what."</span></h1>
+    <p class="sub">
+      Today's organizational memory captures <em>the decision</em>. The reasoning evaporates. <strong>Decision traces</strong> are the atomic unit that makes the reasoning durable &mdash; not just what's true, but <em>why</em> it became true and what it <em>implies</em>. Once these accumulate, the company stops re-litigating settled questions and agents stop guessing.
+    </p>
+
+    <div class="ft-row">
+      <!-- FROM: scattered surface artifacts -->
+      <div class="ft-card from">
+        <div class="ft-tag">From &middot; Today</div>
+        <h4>We only know <em>what</em> was decided</h4>
+        <div class="ft-sub">The same call, as it usually lives in the wild &mdash; surface conclusions, no reasoning chain.</div>
+        <div class="ft-scatter">
+          <div class="scrap"><span class="src">Slack</span>"FYI team &mdash; we're moving the YE migration to Q4. Owner: @product-lead. Approved."</div>
+          <div class="scrap"><span class="src">Jira</span><strong>YE-MIG-104</strong> &middot; Status: <em>Pushed to Q4</em> &middot; Updated 2 days ago</div>
+          <div class="scrap"><span class="src">Roadmap deck</span>Slide 12: "Year-end migration &mdash; Q4 (was Q3)"</div>
+          <div class="scrap"><span class="src">PMO sheet</span>Q3 row deleted. Q4 row added. Comment: "see Slack."</div>
+        </div>
+        <div class="lost"><strong>What's lost:</strong> the alternatives we rejected, the evidence we used, the trade-offs we accepted, the second-order implications. Six months from now nobody will reconstruct it.</div>
+      </div>
+
+      <div class="ft-arrow">
+        <div class="glyph">&rarr;</div>
+        <div class="lbl">Decision trace</div>
+      </div>
+
+      <!-- TO: structured decision trace -->
+      <div class="ft-card to">
+        <div class="ft-tag">To &middot; With decision traces</div>
+        <h4>We know <em>what</em>, <em>why</em>, and the <em>implications</em></h4>
+        <div class="ft-sub">Same decision, captured as a structured trace agents and teammates can both query later.</div>
+        <div class="trace-block">
+          <span class="key"># decision-trace &middot; 2026-04-21</span>
+          <span class="key">## What was decided</span>
+          <span class="val">Move the year-end migration from Q3 to Q4. Owner: @product-lead &middot; approved.</span>
+          <span class="key">## Why &middot; alternatives considered</span>
+          <span class="val">1. Hold Q3 &mdash; rejected (eng capacity not back from on-call)<br>2. Split Q3/Q4 &mdash; rejected (forces dual support)<br>3. Slip to Q4 + hardening sprint &mdash; <span class="pick">SELECTED</span></span>
+          <span class="key">## Evidence</span>
+          <span class="val">PMO capacity model &middot; last 3 migrations &gt; 1 quarter &middot; infra dependency chain in Q4</span>
+          <span class="key">## Implications</span>
+          <span class="val">Roadmap updated &middot; comms to dependent teams by Friday &middot; FY27 plan should treat Q4 as conservative</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="so-what">
+      <div class="sw humans">
+        <div class="sw-tag">For humans</div>
+        <p>Six months later, when someone asks <em>"why did we slip that?"</em> the answer isn't reconstructed from memory &mdash; it's a query against the trace, with full provenance. <strong>The team stops re-litigating settled questions.</strong></p>
+      </div>
+      <div class="sw agents">
+        <div class="sw-tag">For agents</div>
+        <p>An agent planning next quarter inherits the constraints, the rejected paths, the implied trade-offs. <strong>Generic outputs become contextual outputs</strong> &mdash; and the system can finally answer <em>"what if we deprioritize this?"</em> with grounded reasoning.</p>
+      </div>
+    </div>
+
+    <div class="citation">
+      Cited: <strong>Sachin Gupta &amp; Hardik Tiwari</strong>, PM OS &mdash; for the decision-trace primitive and the framing of "the system can answer 'what if?' as the test of real understanding."
+    </div>
+    <div class="page-num">13</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 14 — OPEN QUESTIONS (takeaways + follow-ups)
+     ═══════════════════════════════════════════════════════════════ -->
+<style>
+  /* ─── 2-column closing layout: questions (left) + try-it rail (right) ─── */
+  .closing-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(280px, 1fr);
+    gap: 24px;
+    margin: 18px 0 14px;
+    align-items: start;
+  }
+  .open-qs { display: flex; flex-direction: column; gap: 11px; }
+  .open-q {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 13px 16px;
+    display: grid; grid-template-columns: 48px 1fr;
+    gap: 14px; align-items: start;
+  }
+  .open-q .qnum {
+    font-size: 20px; font-weight: 800; color: var(--gold);
+    letter-spacing: 0.05em; line-height: 1; padding-top: 2px;
+  }
+  .open-q .qbody h3 {
+    font-size: 16px; font-weight: 600; color: #fff;
+    margin: 0 0 5px; line-height: 1.3;
+  }
+  .open-q .qbody h3 em { color: var(--gold); font-style: italic; font-weight: 600; }
+  .open-q .qbody ul {
+    list-style: none; padding: 0; margin: 0;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .open-q .qbody ul li {
+    font-size: 12px; color: rgba(255,255,255,0.85); line-height: 1.5;
+    padding-left: 12px; position: relative;
+  }
+  .open-q .qbody ul li::before {
+    content: '·'; position: absolute; left: 2px; top: -3px;
+    color: var(--gold); font-weight: 700; font-size: 18px;
+  }
+  .open-q .qbody ul li em { color: rgba(255,255,255,0.6); font-style: italic; }
+
+  /* ─── Try-it rail (QR + GitHub link) ─── */
+  .try-it {
+    background: linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.04) 100%);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 12px;
+    padding: 16px 14px 14px;
+    display: flex; flex-direction: column; gap: 10px;
+    align-items: center; text-align: center;
+    position: sticky; top: 0;
+  }
+  .try-it .try-tag {
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.16em;
+    color: var(--gold); text-transform: uppercase;
+  }
+  .try-it h3 {
+    font-size: 17px; font-weight: 700; color: #fff;
+    margin: 0; line-height: 1.25;
+  }
+  .try-it h3 em { color: var(--gold); font-style: italic; font-weight: 700; }
+  .try-it .qr-wrap {
+    background: #fff;
+    padding: 8px;
+    border-radius: 8px;
+    width: 168px; height: 168px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+  }
+  .try-it .qr-wrap img { width: 100%; height: 100%; display: block; }
+  .try-it .qr-caption {
+    font-size: 11px; color: rgba(255,255,255,0.65); line-height: 1.4;
+    margin: 0;
+  }
+  .try-it .repo-link {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--gold); color: var(--midnight);
+    padding: 8px 14px; border-radius: 6px;
+    font-size: 12.5px; font-weight: 700; letter-spacing: 0.02em;
+    text-decoration: none; line-height: 1;
+    transition: transform 0.15s ease;
+  }
+  .try-it .repo-link:hover { transform: translateY(-1px); }
+  .try-it .repo-link svg { width: 14px; height: 14px; fill: currentColor; }
+  .try-it .repo-meta {
+    font-size: 10.5px; color: rgba(255,255,255,0.55); line-height: 1.5;
+    margin: 0; word-break: break-word;
+  }
+  .try-it .repo-meta strong { color: #fff; font-weight: 600; }
+</style>
+<div class="slide slide--closing" data-slide="13">
+  <div class="slide-inner">
+    <div class="eyebrow" style="font-size: 12px; font-weight: 700; color: var(--ice-blue); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px">The hard questions &middot; still open</div>
+    <h1>What this still has to <span class="accent">answer.</span></h1>
+    <p style="font-size: 15px; max-width: 880px">I built one and it works for me. For this pattern to be the substrate every company runs on, here's what I haven't figured out. Take these as conversation-starters &mdash; not conclusions. <strong style="color: var(--gold)">Scan the QR &rarr;</strong> to grab the open-source version and try it yourself.</p>
+
+    <div class="closing-grid">
+      <!-- LEFT: open questions -->
+      <div class="open-qs">
+        <div class="open-q">
+          <div class="qnum">Q01</div>
+          <div class="qbody">
+            <h3>Where does the context plane <em>sit</em> in the enterprise stack?</h3>
+            <ul>
+              <li>A new horizontal layer between systems of record (ERP, CRM, HCM, data warehouse) and the agents acting on them?</li>
+              <li>Owned by a platform team, or distributed across product teams the way ownership of "the wiki" is today?</li>
+              <li>Whoever owns this layer owns the integration logic for AI in the enterprise &mdash; the way databases owned record-keeping.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="open-q">
+          <div class="qnum">Q02</div>
+          <div class="qbody">
+            <h3>If everything is markdown, <em>where do those files actually live</em>?</h3>
+            <ul>
+              <li>Today's options &mdash; S3 buckets, GitHub repos, local file systems &mdash; are how I do it. <em>All hacky. None durable at enterprise scale.</em></li>
+              <li>The productized substrate needs all of these <em>in one</em>: git-style versioning, structured query, fine-grained access control, lineage, and audit.</li>
+              <li>Atlan calls this the "context lakehouse." Is the answer a new system, or do existing data platforms (Databricks, Snowflake) grow up to host knowledge alongside data?</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="open-q">
+          <div class="qnum">Q03</div>
+          <div class="qbody">
+            <h3>How does this scale as a <em>truly productized</em> system?</h3>
+            <ul>
+              <li>Markdown + git + cron works for 1 PM and 5 products. What breaks at 1,000 teams in one enterprise? Multi-tenant access. Conflict resolution. Cross-team graph traversal.</li>
+              <li>How does selective context loading stay performant when the substrate is 100&times; larger than any single context window?</li>
+              <li>At what point does the substrate stop being prompt context and start being <em>training data</em> &mdash; fine-tuned into a company-specific model?</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: try-it rail (QR + GitHub link) -->
+      <aside class="try-it">
+        <div class="try-tag">Try it yourself</div>
+        <h3>The open-source <em>PM OS</em></h3>
+        <div class="qr-wrap">
+          <img src="assets/pm-os-qr.png" alt="QR code linking to github.com/hardiktiwari/PM-operating-OS">
+        </div>
+        <p class="qr-caption">Scan to clone. Open in Cursor.<br>Type <strong style="color: var(--gold)">"onboard"</strong> &mdash; you're running.</p>
+        <a class="repo-link" href="https://github.com/hardiktiwari/PM-operating-OS" target="_blank" rel="noopener">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          github.com/hardiktiwari/PM-operating-OS
+        </a>
+        <p class="repo-meta"><strong>by Hardik Tiwari &amp; Sachin Gupta</strong> &middot; MIT licensed &middot; not affiliated with any employer</p>
+      </aside>
+    </div>
+
+    <div class="sig" style="margin-top: 4px">
+      <strong style="color: #fff; font-weight: 600">Hardik Tiwari</strong> &middot; Product Manager &middot; <span style="color: rgba(255,255,255,0.7)">Building tools for the next decade of work</span> &nbsp;&middot;&nbsp;
+      <span style="color: rgba(255,255,255,0.55); font-size: 12px">
+        <a style="color: var(--ice-blue); text-decoration: none" href="https://medium.com/@hardiktiwari/2b3adf9790ca">PM OS Part 1 (Medium)</a> &middot;
+        <a style="color: var(--ice-blue); text-decoration: none" href="https://www.linkedin.com/pulse/self-updating-knowledge-base-your-pm-os-hardik-tiwari--ufn6c/">PM OS Part 2 (LinkedIn)</a>
+      </span>
+    </div>
+    <div class="page-num">14</div>
+  </div>
+</div>
+
+</div>
+
+<!-- Navigation -->
+<div class="nav">
+  <button id="prev" aria-label="Previous slide">&larr;</button>
+  <span class="slide-counter" id="counter">01 / 14</span>
+  <button id="next" aria-label="Next slide">&rarr;</button>
+</div>
+
+<script>
+(function() {
+  var slides = document.querySelectorAll('.slide');
+  var current = 0;
+  var total = slides.length;
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function go(n) {
+    if (n < 0 || n >= total) return;
+    slides[current].classList.remove('active');
+    current = n;
+    slides[current].classList.add('active');
+    document.getElementById('counter').textContent = pad(current + 1) + ' / ' + pad(total);
+    document.getElementById('prev').disabled = current === 0;
+    document.getElementById('next').disabled = current === total - 1;
+  }
+
+  document.getElementById('prev').addEventListener('click', function() { go(current - 1); });
+  document.getElementById('next').addEventListener('click', function() { go(current + 1); });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(current + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(current - 1); }
+    if (e.key === 'Home') { e.preventDefault(); go(0); }
+    if (e.key === 'End')  { e.preventDefault(); go(total - 1); }
+  });
+
+  go(0);
+})();
+</script>
+
+</body>
+</html>

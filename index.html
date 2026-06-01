@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Building Your Team's Context Graph — Hardik Tiwari at SAP</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --super-blue: #236CFF;
+  --deep-blue: #1857D6;
+  --midnight: #0D2644;
+  --navy: #1A3D5C;
+  --sky-blue: #5A94FF;
+  --light-blue: #8FB8FF;
+  --ice-blue: #C4DBFF;
+  --pale-blue: #E8F1FF;
+  --pale-blue-2: #F4F8FF;
+  --coral: #FF6B6B;
+  --coral-bg: #FFF0F0;
+  --forest-green: #0A5C36;
+  --green: #2ECC71;
+  --mint: #B8F0D4;
+  --mint-bg: #EDF9F2;
+  --amber: #F5A623;
+  --gold: #FFCC4D;
+  --cream: #FFF4D9;
+  --gray-900: #0F1729;
+  --gray-800: #1F2937;
+  --gray-700: #374151;
+  --gray-600: #4B5563;
+  --gray-500: #6B7280;
+  --gray-400: #9CA3AF;
+  --gray-300: #D1D5DB;
+  --gray-200: #E5E7EB;
+  --gray-100: #F3F4F6;
+  --gray-50:  #F9FAFB;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  font-family: 'DM Sans', 'Avenir Next', system-ui, -apple-system, sans-serif;
+  background: #fff;
+  color: var(--gray-900);
+  overflow: hidden;
+  height: 100vh;
+  min-height: 100vh;
+  width: 100vw;
+  -webkit-font-smoothing: antialiased;
+}
+
+code, pre, .mono { font-family: 'JetBrains Mono', 'SF Mono', monospace; }
+
+.deck {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  min-height: 100vh;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+  display: none;
+  flex-direction: column;
+  background: #fff;
+}
+.slide.active { display: flex; }
+
+.slide-inner {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 1200px;
+  width: 100%;
+  height: 100%;
+  margin: 0 auto;
+  padding: 44px 64px 56px;
+  position: relative;
+}
+
+/* ────────────────── Title slide ────────────────── */
+.slide--title {
+  background: radial-gradient(ellipse at top right, #2E80FF 0%, var(--super-blue) 35%, var(--deep-blue) 65%, var(--midnight) 100%);
+  color: #fff;
+}
+.slide--title .slide-inner { justify-content: center; align-items: flex-start; padding-left: 96px; padding-right: 96px; }
+.slide--title .eyebrow {
+  font-size: 12px; font-weight: 700; color: var(--ice-blue);
+  letter-spacing: 2px; text-transform: uppercase; margin-bottom: 28px;
+}
+.slide--title h1 {
+  font-size: clamp(44px, 6.2vw, 76px); font-weight: 700; color: #fff;
+  line-height: 1.02; letter-spacing: -1.5px; margin-bottom: 24px;
+}
+.slide--title h1 .accent { color: var(--gold); }
+.slide--title .lede {
+  font-size: clamp(16px, 1.8vw, 24px); color: var(--ice-blue); font-weight: 400;
+  margin-bottom: 48px; max-width: 820px; line-height: 1.45;
+}
+.slide--title .author {
+  font-size: 14px; color: rgba(255,255,255,0.78); font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+/* ────────────────── Closing slide ────────────────── */
+.slide--closing {
+  background: linear-gradient(135deg, var(--midnight) 0%, var(--navy) 50%, var(--super-blue) 110%);
+  color: #fff;
+}
+.slide--closing .slide-inner { justify-content: center; align-items: flex-start; padding-left: 96px; padding-right: 96px; }
+.slide--closing h1 {
+  font-size: clamp(36px, 5vw, 60px); font-weight: 700; color: #fff;
+  line-height: 1.05; letter-spacing: -1px; margin-bottom: 28px;
+}
+.slide--closing h1 .accent { color: var(--gold); }
+.slide--closing p { font-size: 19px; color: var(--ice-blue); max-width: 820px; line-height: 1.55; margin-bottom: 14px; }
+.slide--closing .sig {
+  margin-top: 48px; font-size: 14px; color: rgba(255,255,255,0.7);
+  border-top: 1px solid rgba(255,255,255,0.18); padding-top: 18px; max-width: 820px;
+}
+
+/* ────────────────── Content slide ────────────────── */
+.slide--content {
+  background: #fff;
+  position: relative;
+}
+.slide--content::before {
+  content: ''; position: absolute;
+  left: 0; top: 0; bottom: 0; width: 5px;
+  background: var(--super-blue);
+}
+
+.kicker {
+  font-size: 11px; font-weight: 700; color: var(--super-blue);
+  letter-spacing: 1.6px; text-transform: uppercase; margin-bottom: 12px;
+}
+.slide--content h1 {
+  font-size: clamp(26px, 3vw, 38px); font-weight: 700; color: var(--gray-900);
+  line-height: 1.15; letter-spacing: -0.5px; margin-bottom: 12px;
+}
+.slide--content h1 .accent { color: var(--super-blue); }
+.slide--content .sub {
+  font-size: 17px; color: var(--gray-600); line-height: 1.55;
+  max-width: 920px; margin-bottom: 24px;
+}
+.slide--content h2 {
+  font-size: 16px; font-weight: 700; color: var(--gray-900);
+  margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.6px;
+}
+.slide--content h3 {
+  font-size: 15px; font-weight: 600; color: var(--navy);
+  margin-bottom: 6px; margin-top: 12px;
+}
+.slide--content p, .slide--content li {
+  font-size: 15px; color: var(--gray-700); line-height: 1.55;
+}
+
+/* ────────────────── Layout helpers ────────────────── */
+.cols  { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+.cols--equal { grid-template-columns: 1fr 1fr; }
+.cols--bias-left { grid-template-columns: 1.15fr 1fr; }
+.cols--bias-right { grid-template-columns: 1fr 1.15fr; }
+.cols--3 { grid-template-columns: 1fr 1fr 1fr; gap: 22px; }
+.row { display: flex; gap: 14px; align-items: stretch; }
+.fill { flex: 1; }
+.gap-tight { gap: 10px !important; }
+.spaced { margin-top: 12px; }
+.center { text-align: center; }
+
+/* ────────────────── Cards ────────────────── */
+.card {
+  background: #fff; border: 1px solid var(--gray-200);
+  border-radius: 12px; padding: 18px 20px;
+  box-shadow: 0 1px 2px rgba(13, 38, 68, 0.04);
+}
+.card--pad-sm { padding: 14px 16px; }
+.card--blue  { background: var(--pale-blue);  border-color: var(--ice-blue);  border-left: 4px solid var(--super-blue); }
+.card--mint  { background: var(--mint-bg);    border-color: #cce8d8;          border-left: 4px solid var(--forest-green); }
+.card--coral { background: var(--coral-bg);   border-color: #ffd0d0;          border-left: 4px solid var(--coral); }
+.card--amber { background: var(--cream);      border-color: #ecdca6;          border-left: 4px solid var(--amber); }
+.card--dark  { background: var(--gray-900);   border-color: var(--gray-800);  color: #e5e7eb; }
+.card--ghost { background: rgba(255,255,255,0.6); border: 1px dashed var(--gray-300); }
+
+.card h3 {
+  font-size: 13px; font-weight: 700; color: var(--gray-900);
+  margin-bottom: 6px; margin-top: 0;
+  text-transform: uppercase; letter-spacing: 0.6px;
+}
+.card--dark h3 { color: var(--ice-blue); }
+.card p { font-size: 14px; line-height: 1.5; color: var(--gray-700); }
+.card--dark p { color: var(--gray-300); }
+
+.card ul { list-style: none; }
+.card li {
+  font-size: 14px; color: var(--gray-700); line-height: 1.5;
+  padding: 3px 0 3px 16px; position: relative;
+}
+.card li::before {
+  content: ''; position: absolute; left: 2px; top: 11px;
+  width: 5px; height: 5px; border-radius: 50%; background: var(--gray-500);
+}
+.card--blue  li::before { background: var(--super-blue); }
+.card--mint  li::before { background: var(--forest-green); }
+.card--coral li::before { background: var(--coral); }
+.card--amber li::before { background: var(--amber); }
+
+/* ────────────────── Big stats ────────────────── */
+.stats { display: flex; gap: 18px; }
+.stat {
+  flex: 1; background: #fff; border: 1px solid var(--gray-200);
+  border-radius: 12px; padding: 18px;
+}
+.stat .num {
+  font-size: 32px; font-weight: 700; color: var(--super-blue);
+  line-height: 1; letter-spacing: -1px; margin-bottom: 6px;
+}
+.stat .lbl { font-size: 12px; color: var(--gray-600); line-height: 1.4; }
+
+/* ────────────────── Tags ────────────────── */
+.tag {
+  display: inline-block; font-size: 11px; font-weight: 600;
+  padding: 3px 9px; border-radius: 20px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.tag--blue  { background: var(--ice-blue); color: var(--super-blue); }
+.tag--green { background: var(--mint); color: var(--forest-green); }
+.tag--amber { background: var(--cream); color: #b07d00; }
+.tag--coral { background: #ffd0d0; color: #b91c1c; }
+
+/* ────────────────── Tables ────────────────── */
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 4px 0; }
+th {
+  text-align: left; font-weight: 600; color: var(--gray-900);
+  padding: 8px 12px; border-bottom: 2px solid var(--super-blue);
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px;
+}
+td { padding: 7px 12px; border-bottom: 1px solid var(--gray-200); color: var(--gray-700); }
+tr:last-child td { border-bottom: none; }
+td.mono { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--navy); }
+
+/* ────────────────── Code block ────────────────── */
+.code-block {
+  background: var(--gray-900); color: #e2e4ea;
+  border-radius: 10px; padding: 14px 18px;
+  font-size: 12.5px; line-height: 1.6;
+  overflow-x: auto; margin: 4px 0;
+  white-space: pre; font-family: 'JetBrains Mono', monospace;
+}
+.code-block .comment { color: #6b7280; }
+.code-block .keyword { color: var(--sky-blue); }
+.code-block .string  { color: var(--mint); }
+.code-block .path    { color: var(--gold); }
+.code-block .accent  { color: #FCA5A5; }
+.code-block .dim     { color: #555b6e; }
+
+.tree { font-size: 12.5px; line-height: 1.65; }
+.tree .folder { color: var(--sky-blue); font-weight: 600; }
+.tree .file { color: #e2e4ea; }
+.tree .dim { color: #6b7280; font-style: italic; }
+.tree .highlight { color: var(--gold); font-weight: 500; }
+
+/* ────────────────── Flow / pipeline ────────────────── */
+.flow {
+  display: flex; align-items: center; gap: 6px;
+  margin: 8px 0; flex-wrap: wrap;
+}
+.flow-step {
+  background: #fff; border: 1.5px solid var(--ice-blue);
+  border-radius: 8px; padding: 10px 16px;
+  font-size: 13px; font-weight: 600; color: var(--midnight);
+  text-align: center; min-width: 96px;
+}
+.flow-step--active {
+  background: var(--super-blue); border-color: var(--super-blue); color: #fff;
+}
+.flow-step--dim {
+  background: var(--gray-100); border-color: var(--gray-200); color: var(--gray-500);
+}
+.flow-arrow { color: var(--gray-400); font-size: 18px; font-weight: 600; }
+
+/* ────────────────── Pillars ────────────────── */
+.pillars { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.pillar {
+  background: #fff; border-radius: 12px; padding: 18px;
+  border-top: 4px solid var(--super-blue);
+  box-shadow: 0 1px 3px rgba(13, 38, 68, 0.06);
+}
+.pillar.alt-1 { border-top-color: var(--super-blue); }
+.pillar.alt-2 { border-top-color: var(--forest-green); }
+.pillar.alt-3 { border-top-color: var(--amber); }
+.pillar .num { font-size: 11px; font-weight: 700; color: var(--gray-500); letter-spacing: 1px; }
+.pillar h3 { font-size: 18px; font-weight: 700; color: var(--gray-900); margin: 4px 0 8px; text-transform: none; letter-spacing: 0; }
+.pillar p { font-size: 13.5px; color: var(--gray-600); line-height: 1.5; }
+
+/* ────────────────── Side-by-side compare ────────────────── */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.compare-item { padding: 16px 18px; border-radius: 10px; }
+.compare-item.before { background: var(--coral-bg); border-left: 4px solid var(--coral); }
+.compare-item.after  { background: var(--mint-bg);  border-left: 4px solid var(--forest-green); }
+.compare-item h4 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 6px; }
+.compare-item.before h4 { color: #b91c1c; }
+.compare-item.after  h4 { color: var(--forest-green); }
+.compare-item p { font-size: 14px; color: var(--gray-700); line-height: 1.5; }
+
+/* ────────────────── Slack mock ────────────────── */
+.slack-mock {
+  background: #1A1D21; color: #e2e4ea; border-radius: 10px;
+  padding: 14px 16px; font-size: 13px; line-height: 1.5;
+  border: 1px solid var(--gray-800); font-family: 'DM Sans', sans-serif;
+}
+.slack-mock .header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #2A2D31; }
+.slack-mock .avatar {
+  width: 22px; height: 22px; border-radius: 4px; background: var(--super-blue);
+  font-size: 11px; font-weight: 700; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+.slack-mock .name { font-weight: 700; color: #fff; }
+.slack-mock .time { font-size: 11px; color: var(--gray-400); margin-left: auto; }
+.slack-mock .msg { color: var(--gray-300); }
+.slack-mock .msg strong { color: #fff; }
+.slack-mock .msg .acc { color: var(--gold); font-weight: 600; }
+.slack-mock .msg ul { margin: 6px 0 6px 14px; }
+.slack-mock .msg li { font-size: 12.5px; line-height: 1.55; padding-left: 0; }
+.slack-mock .msg li::before { display: none; }
+
+/* ────────────────── Diagram (ACT II thesis) ────────────────── */
+.thesis-diagram {
+  background: #fff; border: 1px solid var(--gray-200); border-radius: 14px;
+  padding: 22px; box-shadow: 0 1px 3px rgba(13, 38, 68, 0.06);
+}
+.fragments-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px;
+}
+.fragment {
+  background: var(--gray-50); border: 1px solid var(--gray-200);
+  border-radius: 8px; padding: 10px 12px; font-size: 12px; color: var(--gray-700);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.fragment .icon { font-size: 11px; font-weight: 700; color: var(--super-blue); letter-spacing: 0.6px; text-transform: uppercase; }
+.fragment.coral { background: var(--coral-bg); border-color: #ffd0d0; }
+.fragment.coral .icon { color: var(--coral); }
+
+.diagram-arrow {
+  text-align: center; font-size: 22px; color: var(--gray-400); margin: 6px 0;
+}
+
+.curated-strip {
+  background: var(--pale-blue); border: 2px solid var(--super-blue); border-radius: 8px;
+  padding: 12px; margin-bottom: 8px;
+}
+.curated-strip .lbl { font-size: 11px; font-weight: 700; color: var(--super-blue); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+.curated-strip .files { display: flex; gap: 8px; flex-wrap: wrap; }
+.curated-strip .files span {
+  background: #fff; border: 1px solid var(--ice-blue); border-radius: 4px;
+  padding: 3px 9px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--midnight);
+}
+
+.exec-strip {
+  background: var(--gray-900); border-radius: 8px; padding: 12px;
+  display: flex; gap: 12px; align-items: center;
+}
+.exec-strip .lbl { font-size: 11px; font-weight: 700; color: var(--gold); letter-spacing: 1px; text-transform: uppercase; }
+.exec-strip .desc { font-size: 13px; color: var(--ice-blue); }
+
+/* ────────────────── Read/Write split visual ────────────────── */
+.split {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: stretch;
+}
+.split-side {
+  background: #fff; border: 1px solid var(--gray-200);
+  border-radius: 12px; padding: 18px; min-height: 200px;
+  display: flex; flex-direction: column;
+}
+.split-side.write { border-left: 4px solid var(--super-blue); }
+.split-side.read  { border-left: 4px solid var(--amber); }
+.split-side .role { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.split-side.write .role { color: var(--super-blue); }
+.split-side.read  .role { color: var(--amber); }
+.split-side h3 { font-size: 18px; font-weight: 700; color: var(--gray-900); margin: 4px 0 10px; }
+.split-side p { font-size: 13.5px; line-height: 1.5; color: var(--gray-600); }
+.split-side ul { list-style: none; margin-top: 8px; }
+.split-side li { font-size: 13px; padding: 2px 0 2px 14px; position: relative; color: var(--gray-700); }
+.split-side li::before {
+  content: ''; position: absolute; left: 0; top: 9px;
+  width: 4px; height: 4px; border-radius: 50%; background: var(--gray-400);
+}
+.split-link {
+  display: flex; align-items: center; justify-content: center;
+  width: 60px; flex-direction: column; color: var(--gray-500); font-size: 11px;
+  font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase;
+}
+.split-link .arrow { font-size: 28px; line-height: 1; color: var(--super-blue); }
+
+/* ────────────────── ACT IV provocation ────────────────── */
+.provocation-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.provocation {
+  background: #fff; border: 1px solid var(--gray-200); border-radius: 12px;
+  padding: 16px; position: relative; overflow: hidden;
+}
+.provocation::before {
+  content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 4px;
+  background: var(--super-blue);
+}
+.provocation .label { font-size: 10.5px; font-weight: 700; color: var(--gray-500); letter-spacing: 0.8px; text-transform: uppercase; }
+.provocation h3 { font-size: 16px; font-weight: 700; color: var(--gray-900); margin: 4px 0 8px; line-height: 1.3; }
+.provocation p { font-size: 13px; color: var(--gray-700); line-height: 1.5; }
+
+/* ────────────────── Two clocks ────────────────── */
+.two-clocks { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 8px; }
+.clock {
+  background: #fff; border: 1px solid var(--gray-200); border-radius: 14px;
+  padding: 22px; position: relative; overflow: hidden;
+}
+.clock--state { border-top: 4px solid var(--gray-500); }
+.clock--event { border-top: 4px solid var(--super-blue); background: linear-gradient(180deg, #ffffff 0%, var(--pale-blue) 100%); }
+.clock .label { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--gray-500); }
+.clock--event .label { color: var(--super-blue); }
+.clock .clockface {
+  display: flex; align-items: center; gap: 14px; margin: 12px 0 14px;
+}
+.clock .ring {
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 3px solid var(--gray-300); position: relative; flex-shrink: 0;
+}
+.clock .ring::before, .clock .ring::after {
+  content: ''; position: absolute; left: 50%; top: 50%;
+  background: var(--gray-700); transform-origin: 0 0;
+}
+.clock .ring::before { width: 2px; height: 12px; transform: translate(-1px, -12px); }
+.clock .ring::after  { width: 2px; height: 8px;  transform: translate(-1px, 0px) rotate(90deg); }
+.clock--event .ring { border-color: var(--super-blue); }
+.clock--event .ring::before, .clock--event .ring::after { background: var(--super-blue); }
+.clock h3 { font-size: 22px; font-weight: 700; color: var(--gray-900); margin: 0; line-height: 1.15; text-transform: none; letter-spacing: 0; }
+.clock p { font-size: 14px; color: var(--gray-700); line-height: 1.5; margin: 0 0 8px; }
+.clock .examples { font-size: 12.5px; color: var(--gray-500); display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.clock .examples span {
+  background: var(--gray-100); border: 1px solid var(--gray-200);
+  border-radius: 14px; padding: 3px 10px;
+}
+.clock--event .examples span { background: var(--pale-blue); border-color: var(--ice-blue); color: var(--super-blue); }
+
+/* ────────────────── Loop banner (simplified Karpathy) ────────────────── */
+.loop-banner {
+  background: #fff; border: 1px solid var(--ice-blue); border-radius: 14px;
+  padding: 26px 28px 30px; position: relative;
+}
+.loop-banner .step-row {
+  display: grid; grid-template-columns: 1fr 28px 1fr 28px 1fr; gap: 0; align-items: stretch;
+}
+.loop-step {
+  background: var(--pale-blue); border: 2px solid var(--super-blue); border-radius: 12px;
+  padding: 16px 14px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.loop-step .num { font-size: 11px; font-weight: 700; color: var(--super-blue); letter-spacing: 1.4px; margin-bottom: 4px; }
+.loop-step .name { font-size: 19px; font-weight: 700; color: var(--gray-900); }
+.loop-step .desc { font-size: 12.5px; color: var(--gray-600); margin-top: 4px; line-height: 1.35; }
+.loop-arr {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; color: var(--super-blue); font-weight: 700;
+}
+.loop-return {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--ice-blue);
+  font-size: 13.5px; color: var(--super-blue); font-weight: 600;
+}
+.loop-return .arr-back {
+  display: inline-block; transform: scaleX(-1); font-size: 18px;
+}
+
+/* ────────────────── PRD compare (cold vs context-rich) ────────────────── */
+.prd-compare {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+}
+.prd-card {
+  background: #fff; border: 1px solid var(--gray-200); border-radius: 12px;
+  padding: 18px 18px 16px; display: flex; flex-direction: column;
+  position: relative; overflow: hidden;
+}
+.prd-card.cold { border-top: 4px solid var(--coral); }
+.prd-card.rich { border-top: 4px solid var(--forest-green); }
+.prd-card .lbl {
+  font-size: 10.5px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.prd-card.cold .lbl { color: var(--coral); }
+.prd-card.rich .lbl { color: var(--forest-green); }
+.prd-card .ctx-line {
+  font-size: 11.5px; color: var(--gray-500); font-style: italic; margin-bottom: 14px;
+}
+.prd-card h3 {
+  font-size: 15px; font-weight: 700; color: var(--gray-900); margin: 0 0 10px;
+  text-transform: none; letter-spacing: 0;
+}
+.prd-card .section {
+  font-size: 12.5px; line-height: 1.5; margin-bottom: 9px;
+}
+.prd-card .section .num {
+  font-weight: 700; color: var(--gray-900); font-size: 12.5px;
+}
+.prd-card .section .body {
+  color: var(--gray-700);
+}
+.prd-card.cold .section .body em { color: var(--gray-400); font-style: italic; }
+.prd-card .src-chip {
+  display: inline-block; padding: 1px 6px; border-radius: 4px;
+  font-size: 11.5px; font-weight: 500; line-height: 1.4;
+  background: var(--pale-blue); color: var(--super-blue);
+  border: 1px solid var(--ice-blue);
+}
+.prd-card .src-chip.cust  { background: #F3E8FF; color: #7E22CE; border-color: #E9D5FF; }
+.prd-card .src-chip.strat { background: #FEF3C7; color: #92400E; border-color: #FDE68A; }
+.prd-card .src-chip.road  { background: #DBEAFE; color: #1D4ED8; border-color: #BFDBFE; }
+.prd-card .src-chip.agnt  { background: #DCFCE7; color: var(--forest-green); border-color: #BBF7D0; }
+.prd-card .voc {
+  background: #FEFCE8; border-left: 3px solid var(--gold); padding: 6px 10px;
+  border-radius: 4px; font-size: 11.5px; color: var(--gray-700); margin: 4px 0 8px;
+}
+.prd-card .src-strip {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin-top: auto; padding-top: 12px; border-top: 1px dashed var(--gray-200);
+  font-size: 11px;
+}
+.prd-card .src-strip .file {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 8px; border-radius: 4px; font-weight: 500;
+}
+.prd-card .src-strip .dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.prd-card .verdict {
+  margin-top: 10px; padding: 10px 12px; border-radius: 6px; font-size: 12px;
+  font-weight: 500;
+}
+.prd-card.cold .verdict {
+  background: var(--coral-bg); color: #B91C1C; border: 1px solid #FECACA;
+}
+.prd-card.rich .verdict {
+  background: var(--mint-bg); color: var(--forest-green); border: 1px solid #BBF7D0;
+}
+
+/* ────────────────── Citation footer ────────────────── */
+.citation {
+  margin-top: auto; padding-top: 16px; border-top: 1px solid var(--gray-200);
+  font-size: 11.5px; color: var(--gray-500); font-style: italic;
+}
+.citation a { color: var(--super-blue); text-decoration: none; }
+.citation strong { font-style: normal; color: var(--gray-700); font-weight: 600; }
+
+/* ────────────────── Context graph mini ────────────────── */
+.cg {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;
+  background: #fff; border: 1px solid var(--gray-200); border-radius: 12px; padding: 18px;
+}
+.cg-node {
+  background: var(--pale-blue); border: 1px solid var(--ice-blue); border-radius: 8px;
+  padding: 10px 12px; text-align: center;
+}
+.cg-node .lbl { font-size: 10px; font-weight: 700; color: var(--super-blue); letter-spacing: 0.8px; text-transform: uppercase; }
+.cg-node .name { font-size: 13px; font-weight: 600; color: var(--gray-900); margin-top: 2px; }
+
+/* ────────────────── Part 1 / Part 2 ────────────────── */
+.parts { display: grid; grid-template-columns: 1fr 60px 1fr; gap: 16px; align-items: stretch; }
+.part {
+  background: #fff; border: 1px solid var(--gray-200); border-radius: 14px;
+  padding: 22px; display: flex; flex-direction: column;
+}
+.part .badge {
+  display: inline-block; font-size: 10.5px; font-weight: 700;
+  letter-spacing: 1.2px; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 14px; align-self: flex-start; margin-bottom: 10px;
+}
+.part--one .badge { background: var(--gray-100); color: var(--gray-600); }
+.part--two .badge { background: var(--pale-blue); color: var(--super-blue); }
+.part--two { border-color: var(--ice-blue); border-left: 4px solid var(--super-blue); }
+.part h3 { font-size: 20px; font-weight: 700; color: var(--gray-900); margin-bottom: 10px; text-transform: none; letter-spacing: 0; }
+.part p { font-size: 14px; color: var(--gray-700); line-height: 1.5; }
+.part-arrow {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; color: var(--super-blue); font-weight: 700;
+}
+
+/* ────────────────── Page chrome ────────────────── */
+.page-num {
+  position: absolute; bottom: 18px; right: 22px;
+  font-size: 11px; color: var(--gray-400); font-weight: 600;
+  letter-spacing: 1px; font-family: 'JetBrains Mono', monospace;
+}
+.slide--title .page-num, .slide--closing .page-num { color: rgba(255,255,255,0.55); }
+
+/* ────────────────── Nav ────────────────── */
+.nav {
+  position: fixed; bottom: 14px; right: 20px;
+  display: flex; align-items: center; gap: 8px; z-index: 100;
+  background: rgba(15, 23, 41, 0.55); backdrop-filter: blur(8px);
+  padding: 4px 8px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1);
+  opacity: 0.55; transition: opacity 0.2s;
+}
+.nav:hover { opacity: 1; }
+.nav button {
+  width: 26px; height: 26px; border-radius: 50%; border: none;
+  background: var(--super-blue); color: #fff; font-size: 13px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: transform 0.15s;
+}
+.nav button:hover { transform: scale(1.08); }
+.nav button:disabled { opacity: 0.3; cursor: default; transform: none; }
+.slide-counter {
+  font-size: 11px; color: rgba(255,255,255,0.75); font-weight: 600;
+  min-width: 48px; text-align: center; font-family: 'JetBrains Mono', monospace;
+}
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 1 — TITLE
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="slide slide--title active" data-slide="0">
+  <div class="slide-inner">
+    <div class="eyebrow">Vision · April 2026</div>
+    <h1>Building your team's<br><span class="accent">context graph.</span></h1>
+    <p class="lede">
+      Imagine every employee &mdash; and every agent &mdash; starting work with the team's full operating context already loaded: the strategy, the customer signal, the recent decisions, the metric definitions, all current and all queryable. That's what a context graph delivers &mdash; a living map of how your team works, compiled from the artifacts you already produce. The teams that build it first will out-execute the ones whose context still lives in heads, chat threads, and stale wikis.
+    </p>
+    <div class="author">Hardik Tiwari &middot; Product Manager &middot; Tools for the next decade of work</div>
+    <div class="page-num">01</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 2 — THE FRAGMENTATION TAX
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="slide slide--content" data-slide="1">
+  <div class="slide-inner">
+    <div class="kicker">The problem</div>
+    <h1>The <span class="accent">fragmentation tax</span><br>every company pays.</h1>
+    <p class="sub">
+      Strategy lives in a doc updated two quarters ago. Customer signal is scattered across chat threads. Experiment learnings are buried in pages no one reopens. Metric definitions drift between dashboards and product specs. The reasoning behind decisions rarely becomes part of the system — so teams repeatedly rebuild context from scratch.
+    </p>
+
+    <div class="cols cols--bias-left" style="margin-top: 4px">
+      <div class="thesis-diagram">
+        <div class="fragments-grid">
+          <div class="fragment"><span class="icon">Heads</span>Tribal knowledge<br>in senior ICs</div>
+          <div class="fragment"><span class="icon">Chat</span>Decisions, debates,<br>"why did we&hellip;"</div>
+          <div class="fragment"><span class="icon">Tickets</span>Customer pain,<br>workarounds</div>
+          <div class="fragment"><span class="icon">Docs</span>Stale wikis,<br>orphaned briefs</div>
+          <div class="fragment"><span class="icon">DBs</span>Metrics behind<br>a dashboard URL</div>
+          <div class="fragment"><span class="icon">Code</span>PR comments,<br>commit messages</div>
+          <div class="fragment"><span class="icon">Calls</span>Recordings nobody<br>re-watches</div>
+          <div class="fragment coral"><span class="icon">Result</span>An agent reads<br>almost none of this</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card card--coral">
+          <h3>What it costs</h3>
+          <ul>
+            <li>Hours/day for every IC just gathering context across surfaces</li>
+            <li>Every new hire restarts the discovery from zero</li>
+            <li>Every new AI agent is born stateless &mdash; no memory of decisions, metrics, or prior corrections</li>
+            <li>The same questions get answered weekly; answers never compound</li>
+          </ul>
+        </div>
+        <div class="card card--blue spaced">
+          <h3>Why it's getting worse, not better</h3>
+          <p>Agents amplify the tax. An LLM's ceiling is the substrate it can read. For most organizations that substrate is fragmented &mdash; and agents make the fragmentation suddenly, painfully visible.</p>
+        </div>
+      </div>
+    </div>
+    <div class="citation">
+      Cited: <strong>Sachin Gupta &amp; Hardik Tiwari</strong>, <em>"PM OS: Giving AI the Context Product Teams Already Have"</em> (Medium, Mar 2026) &mdash; coined the "fragmentation tax" framing.
+    </div>
+    <div class="page-num">02</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 3 — THE TWO CLOCKS PROBLEM
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="slide slide--content" data-slide="2">
+  <div class="slide-inner">
+    <div class="kicker">The diagnosis</div>
+    <h1>Every organization runs on <span class="accent">two clocks.</span><br>Most only build infrastructure for one.</h1>
+    <p class="sub">
+      The state clock tracks <em>what is true now</em>. The event clock tracks <em>the chain of reasoning that produced it</em>. Companies have incredible infrastructure for the first &mdash; dashboards, tickets, roadmaps, docs. They have almost nothing for the second.
+    </p>
+
+    <div class="two-clocks">
+      <div class="clock clock--state">
+        <div class="label">Clock 1 &middot; State</div>
+        <div class="clockface">
+          <div class="ring"></div>
+          <h3>What is true right now</h3>
+        </div>
+        <p>The current state of the company. Well-tracked, well-tooled, well-funded. Dashboards, ERPs, ticket systems, document repositories.</p>
+        <div class="examples">
+          <span>Roadmaps</span><span>Tickets</span><span>Dashboards</span><span>OKR trackers</span><span>Wikis</span>
+        </div>
+      </div>
+      <div class="clock clock--event">
+        <div class="label">Clock 2 &middot; Event</div>
+        <div class="clockface">
+          <div class="ring"></div>
+          <h3>Why it became true</h3>
+        </div>
+        <p>The reasoning chain &mdash; why a strategy shifted, why a feature was killed, why a metric target moved. Lives in heads and chat threads. Evaporates within a quarter.</p>
+        <div class="examples">
+          <span>Decision rationale</span><span>Trade-offs considered</span><span>Hypotheses</span><span>Killed alternatives</span><span>Lessons learned</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card--blue spaced" style="margin-top: 18px">
+      <h3>The opportunity</h3>
+      <p>The state clock is a solved problem. The event clock is the missing infrastructure &mdash; and it's exactly what AI agents need to act intelligently. The companies that build event-clock infrastructure first get a substrate no competitor can copy by hiring more people.</p>
+    </div>
+    <div class="citation">
+      Cited: <strong>Jaya Gupta</strong>, <em>"Where Context Graphs Materialize"</em> (LinkedIn, 2026) &mdash; for the two-clocks framing of state vs. event-clock organizational infrastructure.
+    </div>
+    <div class="page-num">03</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 4 — FROM CONTEXT TO MEMORY (Part 1 → Part 2)
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="slide slide--content" data-slide="3">
+  <div class="slide-inner">
+    <div class="kicker">The shift</div>
+    <h1>From <span class="accent">context</span> to <span class="accent">memory.</span></h1>
+    <p class="sub">
+      The first wave of "AI for the company" was about giving agents the context that already existed. The next wave is about making that context <em>live</em> &mdash; fed by how the team actually communicates, written back by the agents themselves, governed by rules that keep the curated layer trustworthy.
+    </p>
+
+    <div class="parts" style="margin-top: 12px">
+      <div class="part part--one">
+        <span class="badge">Part 1 &middot; Where most are today</span>
+        <h3>A static context layer</h3>
+        <p style="margin-bottom: 8px">A human writes the wiki. Agents read what humans wrote. The system gives generic outputs unless the human keeps every brief, metric, and preference current by hand.</p>
+        <ul style="list-style: none; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--gray-200)">
+          <li style="font-size: 13px; color: var(--gray-600); padding: 3px 0">&bull; Knowledge decays as soon as it's written</li>
+          <li style="font-size: 13px; color: var(--gray-600); padding: 3px 0">&bull; Corrections never stick across sessions</li>
+          <li style="font-size: 13px; color: var(--gray-600); padding: 3px 0">&bull; Maintenance cost grows with surface area</li>
+        </ul>
+      </div>
+      <div class="part-arrow">&rarr;</div>
+      <div class="part part--two">
+        <span class="badge">Part 2 &middot; Where this is going</span>
+        <h3>A self-updating memory system</h3>
+        <p style="margin-bottom: 8px">Agents write, curate, and compound the knowledge layer on a schedule. The team doesn't change how it works. The system absorbs signal from chat, dashboards, and docs, then files it where it belongs &mdash; under explicit governance.</p>
+        <ul style="list-style: none; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--ice-blue)">
+          <li style="font-size: 13px; color: var(--gray-700); padding: 3px 0">&bull; Knowledge compounds the longer the system runs</li>
+          <li style="font-size: 13px; color: var(--gray-700); padding: 3px 0">&bull; Corrections persist as durable preferences</li>
+          <li style="font-size: 13px; color: var(--gray-700); padding: 3px 0">&bull; The vault is always current; the human reads, agents write</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="citation">
+      Cited: <strong>Hardik Tiwari</strong>, <em>"A Self-Updating Knowledge Base for your PM OS"</em> (LinkedIn, Apr 2026) &mdash; for the Part 1 / Part 2 framing.
+    </div>
+    <div class="page-num">04</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 5 — THE LOOP (Karpathy)
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="slide slide--content" data-slide="4">
+  <div class="slide-inner">
+    <div class="kicker">The loop &middot; how memory compounds</div>
+    <h1>The whole architecture is a <span class="accent">three-step loop.</span></h1>
+    <p class="sub">
+      Andrej Karpathy described this loop for personal knowledge: ingest raw inputs, let an LLM reason over them, file the output back into a structured store. Repeat daily. Apply it to a company instead of a person and you get an executable context graph.
+    </p>
+
+    <div class="loop-banner" style="margin-top: 10px">
+      <div class="step-row">
+        <div class="loop-step">
+          <div class="num">01</div>
+          <div class="name">Ingest</div>
+          <div class="desc">Pull signal from chat, tickets, dashboards, docs</div>
+        </div>
+        <div class="loop-arr">&rarr;</div>
+        <div class="loop-step">
+          <div class="num">02</div>
+          <div class="name">Reason</div>
+          <div class="desc">Agent reads context, acts, produces output</div>
+        </div>
+        <div class="loop-arr">&rarr;</div>
+        <div class="loop-step">
+          <div class="num">03</div>
+          <div class="name">File back</div>
+          <div class="desc">Output written to the curated layer, deduped, linted</div>
+        </div>
+      </div>
+      <div class="loop-return">
+        <span class="arr-back">&#x21BB;</span>
+        Tomorrow's "Ingest" reads what yesterday's "File back" wrote. Every cycle compounds the knowledge layer.
+      </div>
+    </div>
+
+    <div class="cols cols--equal spaced" style="margin-top: 22px">
+      <div class="card card--blue">
+        <h3>Why a loop, not a pipeline</h3>
+        <p>Pipelines move data once. Loops compound it. Each cycle is small &mdash; ingest yesterday's signal, write it back, lint it &mdash; but the knowledge layer accumulates the way a habit does. After 90 days the system knows things no single conversation could carry.</p>
+      </div>
+      <div class="card card--amber">
+        <h3>The substrate is plain markdown</h3>
+        <p>No database. No proprietary schema. Git gives version history for free. The same files an agent writes are the files a human reads &mdash; in any editor, on any device.</p>
+      </div>
+    </div>
+
+    <div class="citation">
+      Cited: <strong>Andrej Karpathy</strong> on personal knowledge bases compiled by an LLM. The same loop applied to a company &mdash; instead of a person &mdash; is the working metaphor for this deck.
+    </div>
+    <div class="page-num">05</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 6 — THREE MECHANISMS
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="slide slide--content" data-slide="5">
+  <div class="slide-inner">
+    <div class="kicker">The architecture &middot; three mechanisms</div>
+    <h1>Markdown as brain &middot; Scheduled agents &middot; <span class="accent">Compounding memory.</span></h1>
+    <p class="sub">
+      Three mechanisms make the loop work in practice. None of them require a new platform, a new database, or a new vendor &mdash; which is why the pattern can show up in any company that decides to build it.
+    </p>
+
+    <div class="pillars" style="margin-top: 8px">
+      <div class="pillar alt-1">
+        <div class="num">01 &middot; SUBSTRATE</div>
+        <h3>Markdown as brain</h3>
+        <p>The knowledge base is a directory of plain markdown files in a git repo. No proprietary format. Version history comes free. Decouples the writing layer (where agents work) from the reading layer (where humans browse) &mdash; same files, every surface.</p>
+      </div>
+      <div class="pillar alt-2">
+        <div class="num">02 &middot; HEARTBEAT</div>
+        <h3>Scheduled agents</h3>
+        <p>Cron-style automations pull from chat, dashboards, and docs on a fixed cadence. Each agent is a markdown instruction file that says what to read, what qualifies for storage, and where the output belongs. Storage bar, dedup, cooldown.</p>
+      </div>
+      <div class="pillar alt-3">
+        <div class="num">03 &middot; MEMORY</div>
+        <h3>Continual learning</h3>
+        <p>An <code>AGENTS.md</code> file is auto-injected into every conversation. After each session, a hook mines transcripts for repeated corrections, durable workspace facts, and product-specific decisions, and files them where they belong. Tomorrow starts smarter.</p>
+      </div>
+    </div>
+
+    <div class="cols cols--equal spaced" style="margin-top: 18px">
+      <div class="card card--blue">
+        <h3>Three constraints earn the right to write</h3>
+        <ul>
+          <li><strong>Storage bar.</strong> The instruction file has an explicit rubric: strategic decisions go to one place, metrics to another, noise gets discarded. The judgment lives outside the model's momentary inference.</li>
+          <li><strong>Deduplication.</strong> The agent reads the last few entries before writing. Same fact, same date &rarr; skip.</li>
+          <li><strong>Cooldown.</strong> A small state file prevents double-writes when a schedule fires and a human invokes the command in the same window.</li>
+        </ul>
+      </div>
+      <div class="card card--amber">
+        <h3>The closed loop</h3>
+        <p>I use the agent &rarr; the system learns my preferences and workspace facts &rarr; <code>AGENTS.md</code> updates &rarr; the next conversation starts smarter &rarr; the curated layer grows when the storage bar is met. <strong>That's the kind of compounding most chat interfaces don't give you.</strong></p>
+      </div>
+    </div>
+
+    <div class="citation">
+      Cited: <strong>Hardik Tiwari</strong>, <em>"A Self-Updating Knowledge Base for your PM OS"</em> &mdash; the three-mechanism architecture (Markdown / Scheduled agents / AGENTS.md continual learning) is taken directly from that piece.
+    </div>
+    <div class="page-num">06</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 7 — DECISION TRACES (event clock made durable)
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="slide slide--content" data-slide="6">
+  <div class="slide-inner">
+    <div class="kicker">The unit of memory</div>
+    <h1>Decision traces &mdash; the event clock<br>made <span class="accent">durable.</span></h1>
+    <p class="sub">
+      The atomic unit of organizational memory isn't the document &mdash; it's the <em>decision trace</em>. A structured record of what was decided, what alternatives were considered, what evidence drove the call, who owned it. Once these accumulate, the company stops re-litigating settled questions and the agents acting on the system stop guessing.
+    </p>
+
+    <div class="cols cols--bias-left" style="gap: 24px; margin-top: 6px">
+      <div>
+        <div class="code-block"><span class="comment"># decision-trace · 2026-04-21</span>
+
+<span class="keyword">## What was decided</span>
+Move the year-end migration from Q3 to Q4.
+Owner: <span class="string">@product-lead</span>  ·  Status: <span class="string">approved</span>
+
+<span class="keyword">## Alternatives considered</span>
+1. Hold Q3 &mdash; rejected (eng capacity not back from on-call rotation)
+2. Split across Q3/Q4 &mdash; rejected (forces dual support)
+3. Slip to Q4 with hardening sprint &mdash; <span class="accent">selected</span>
+
+<span class="keyword">## Evidence</span>
+- Capacity model from PMO sheet (link)
+- Last 3 migrations &gt; 1 quarter on this team
+- Dependency chain on infra team Q4 deliverable
+
+<span class="keyword">## Implications</span>
+- Roadmap update queued
+- Comms to dependent teams owed by Friday
+- FY27 plan should treat Q4 as conservative</div>
+      </div>
+
+      <div>
+        <div class="card card--blue">
+          <h3>Why a structured trace, not a doc</h3>
+          <p>A doc captures the conclusion. A trace captures the <em>reasoning</em>. Six months later, when someone asks "why did we slip that?" the answer isn't reconstructed from memory &mdash; it's a query against the trace, with provenance.</p>
+        </div>
+        <div class="card card--mint spaced">
+          <h3>Why agents need this</h3>
+          <p>An agent asked to plan next quarter doesn't have to start from scratch. It reads the recent trace history and inherits the constraints, the rejected paths, the implied trade-offs. Generic outputs become contextual outputs.</p>
+        </div>
+        <div class="card card--amber spaced">
+          <h3>What it unlocks downstream</h3>
+          <p>Decision traces are the substrate for the harder questions. <strong>Have our recent decisions drifted from our strategy?</strong> What patterns exist across our last ten experiments? <strong>What might break if we deprioritize this strategic pillar?</strong> The system can reason about "what if?" only because the traces accumulate.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="citation">
+      Cited: <strong>Sachin Gupta &amp; Hardik Tiwari</strong>, PM OS &mdash; for the decision-trace primitive and the framing of "the system can answer 'what if?' as the test of real understanding."
+    </div>
+    <div class="page-num">07</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 8 — THE CONTEXT GRAPH
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="slide slide--content" data-slide="7">
+  <div class="slide-inner">
+    <div class="kicker">When traces accumulate</div>
+    <h1>Insights start to <span class="accent">connect.</span><br>The context graph emerges.</h1>
+    <p class="sub">
+      Once decision traces, briefs, metrics, and feedback live in a structured layer, agents can read each other's outputs. A feedback analysis today knows what patterns were observed last month. A weekly plan references what slipped in previous weeks. Strategy reviews reference the decisions they're meant to govern. The repository stops being a collection of files and starts behaving like a graph.
+    </p>
+
+    <div class="cg" style="margin-top: 8px">
+      <div class="cg-node"><div class="lbl">Strategy</div><div class="name">Vision &middot; bets</div></div>
+      <div class="cg-node"><div class="lbl">Customer</div><div class="name">Segments &middot; signals</div></div>
+      <div class="cg-node"><div class="lbl">Product</div><div class="name">Roadmap &middot; briefs</div></div>
+      <div class="cg-node"><div class="lbl">Metrics</div><div class="name">Funnels &middot; KPIs</div></div>
+      <div class="cg-node"><div class="lbl">Decisions</div><div class="name">Traces &middot; alternatives</div></div>
+      <div class="cg-node"><div class="lbl">Experiments</div><div class="name">Hypotheses &middot; learnings</div></div>
+    </div>
+    <p style="font-size: 13px; color: var(--gray-500); text-align: center; margin-top: 10px"><em>Each artifact is a node. The relationships between artifacts are the edges. Agents traverse the graph to reason &mdash; not just to retrieve.</em></p>
+
+    <div class="cols cols--3 spaced" style="margin-top: 18px">
+      <div class="card card--blue card--pad-sm">
+        <h3>Strategy &rarr; Metrics</h3>
+        <p>A strategy doc dropped into the layer. Agent extracts the metrics it implies. A second agent builds the dashboard. Connected by structure, not by hand.</p>
+      </div>
+      <div class="card card--mint card--pad-sm">
+        <h3>Feedback &rarr; Planning</h3>
+        <p>This week's feedback themes feed next Monday's planning agent. Recurring pain shows up in the roadmap discussion automatically &mdash; not because someone remembered to flag it.</p>
+      </div>
+      <div class="card card--amber card--pad-sm">
+        <h3>Decisions &rarr; Strategy review</h3>
+        <p>A retrospective agent reads the last 90 days of traces and asks the question every leadership team avoids: have our recent decisions drifted away from our stated strategy?</p>
+      </div>
+    </div>
+
+    <div class="citation">
+      Cited: <strong>Jaya Gupta</strong> on context graphs &mdash; the structural insight is that organizations need a graph layer, not a wiki layer, for AI to reason across the breadth of what they know.
+    </div>
+    <div class="page-num">08</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 9 — PROOF POINT (one slide, generalized)
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="slide slide--content" data-slide="8">
+  <div class="slide-inner">
+    <div class="kicker">Proof &middot; one instance running today</div>
+    <h1>This isn't theory. <span class="accent">PM OS</span> is open-source.<br>It runs every day on a laptop.</h1>
+    <p class="sub">
+      A two-person open-source project &mdash; <strong>PM Operating System</strong> by Sachin Gupta and Hardik Tiwari &mdash; ships exactly this pattern. One git repo. Plain markdown. Scheduled agents. Continual learning. ~15 minutes to set up. The smallest possible instance of the idea this talk is about.
+    </p>
+
+    <div class="stats" style="margin-top: 6px">
+      <div class="stat"><div class="num">1</div><div class="lbl">repository<br>is the substrate</div></div>
+      <div class="stat"><div class="num">3</div><div class="lbl">files per project<br>(brief / updates / metrics)</div></div>
+      <div class="stat"><div class="num">~30</div><div class="lbl">scheduled agents<br>on a daily cadence</div></div>
+      <div class="stat"><div class="num">15 min</div><div class="lbl">to onboard<br>via Q&amp;A</div></div>
+      <div class="stat"><div class="num">0</div><div class="lbl">platforms or<br>vendors required</div></div>
+    </div>
+
+    <div class="cols cols--equal spaced" style="margin-top: 22px">
+      <div class="compare-item before">
+        <h4>Without it</h4>
+        <p>Hours/day reconstructing context. Generic agent outputs. Every conversation starts from scratch. Decisions buried in chat threads from three months ago.</p>
+      </div>
+      <div class="compare-item after">
+        <h4>With it</h4>
+        <p>Morning plan in chat at 9 AM. EOD program update writes itself. Agents inherit corrections permanently. "Why did we change the checkout flow?" &mdash; answered from the trace, not from memory.</p>
+      </div>
+    </div>
+
+    <p style="margin-top: 18px; color: var(--gray-600); font-size: 14px"><em>One person, one repo, one operating system. The same pattern scales: individual &rarr; team &rarr; organization &mdash; which is the next slide.</em></p>
+
+    <div class="citation">
+      Cited: <strong>Sachin Gupta &amp; Hardik Tiwari</strong>, PM Operating System &mdash; <a href="https://github.com/Sach1ng/PM-operating-OS">github.com/Sach1ng/PM-operating-OS</a>. Open source. Not affiliated with any employer.
+    </div>
+    <div class="page-num">09</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 10 — COLD PROMPT vs CONTEXT-RICH PROMPT
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="slide slide--content" data-slide="9">
+  <div class="slide-inner">
+    <div class="kicker">What this actually does to output quality</div>
+    <h1>Same prompt. Same skill. <span class="accent">Different substrate.</span></h1>
+    <p class="sub">
+      Both columns use the identical PRD-writing skill against the identical prompt: <em>"Create a PRD for a quarterly cash-flow forecaster."</em> The only difference is what the agent has access to underneath.
+    </p>
+
+    <div class="prd-compare" style="margin-top: 6px">
+      <div class="prd-card cold">
+        <div class="lbl">Cold &middot; skill only</div>
+        <div class="ctx-line">no AGENTS.md, no knowledge layer, no customer data</div>
+        <h3>PRD: Cash-Flow Forecaster</h3>
+        <div class="section"><span class="num">1. Problem (D4D)</span><br><span class="body"><em>I am</em> an SMB operator. <em>I am trying to</em> predict my cash position. <em>But</em> I don't have visibility. <em>Because</em> data lives in multiple systems. <em>Which makes me feel</em> anxious.</span></div>
+        <div class="section"><span class="num">2. Business Goals</span><br><span class="body">Increase engagement &middot; Improve satisfaction &middot; Reduce churn</span></div>
+        <div class="section"><span class="num">3. Customer Segments</span><br><span class="body">SMBs (TBD) &middot; Mid-market (TBD)</span></div>
+        <div class="section"><span class="num">4. Success Metrics</span><br><span class="body">Adoption rate &middot; NPS &middot; Retention</span></div>
+        <div class="section"><span class="num">5. Open Questions</span><br><span class="body">What does success look like? Who's the persona? What's the timeline?</span></div>
+        <div style="font-size: 11.5px; color: var(--gray-400); font-style: italic; margin: 4px 0 8px">&hellip;proceeds to fill 8 more sections with the same generic placeholders.</div>
+        <div class="verdict">&times; Followed the template. Filled placeholders. Could be for any company, any product.</div>
+      </div>
+
+      <div class="prd-card rich">
+        <div class="lbl">Context-rich &middot; skill + repo</div>
+        <div class="ctx-line">+ AGENTS.md + knowledge/projects/ + customer/ + strategy/ + roadmap.md</div>
+        <h3>PRD: Cash-Flow Forecaster &mdash; FinanceOS Pro v2</h3>
+        <div class="section"><span class="num">1. Problem (D4D)</span><br><span class="body"><em>I am</em> a <span class="src-chip">Series-B SaaS founder on FinanceOS Pro</span> ( <span class="src-chip">org_size = 50-200</span>, <span class="src-chip">tier = 'pro'</span> ). <em>I am trying to</em> predict 13-week cash position weekly Apr&ndash;Dec. <em>But</em> I bookmark a spreadsheet, guess on AR collection timing, get caught off guard by burn &mdash; <span class="src-chip cust">FinanceOS doesn't connect AR aging with subscription churn signals</span>. Some retreat to <span class="src-chip cust">Mosaic</span>.</span></div>
+        <div class="voc">VOC: <em>"I never know if I should hire next month &mdash; I just guess and hope."</em> &mdash; Q1 founder survey</div>
+        <div class="section"><span class="num">2. Business Goals</span><br><span class="body">Primary: <span class="src-chip strat">Pro-tier expansion (CFO-led teams, Q3-Q4)</span> &middot; Hypothesis: forecast accuracy &rarr; upsell to Pro Plus</span></div>
+        <div class="section"><span class="num">3. Customer Segments</span><br><span class="body"><span class="src-chip cust">Series-B SaaS, 50-200 ICs (P0, ~XX% of base)</span> &middot; <span class="src-chip cust">Series-A SaaS (P1)</span></span></div>
+        <div class="section"><span class="num">4. Success Metrics</span><br><span class="body">Primary: weekly active forecasts per Pro org</span></div>
+        <div class="section"><span class="num">5. Open Questions</span><br><span class="body">Pro-only or Pro Plus too? Available in which billing geos?</span></div>
+        <div class="src-strip">
+          <span class="file"><span class="dot" style="background: #DCFCE7"></span>AGENTS.md</span>
+          <span class="file"><span class="dot" style="background: #F3E8FF"></span>knowledge/customer/</span>
+          <span class="file"><span class="dot" style="background: #FEF3C7"></span>knowledge/strategy/</span>
+          <span class="file"><span class="dot" style="background: #DBEAFE"></span>knowledge/product/roadmap.md</span>
+          <span class="file"><span class="dot" style="background: #DBEAFE"></span>knowledge/strategy/competitors/</span>
+          <span class="file"><span class="dot" style="background: #DBEAFE"></span>projects/forecaster/metrics</span>
+        </div>
+        <div class="verdict">&check; Same skill, same template. Filled with <em>your</em> product, customers, metrics, and roadmap.</div>
+      </div>
+    </div>
+
+    <p style="margin-top: 16px; color: var(--gray-600); font-size: 13.5px; text-align: center">
+      <em>This is the difference an executable context graph makes &mdash; not a smarter model, the same model with a structured substrate underneath.</em>
+    </p>
+
+    <div class="page-num">10</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 11 — FROM PERSONAL TO ORGANIZATIONAL MEMORY
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="slide slide--content" data-slide="10">
+  <div class="slide-inner">
+    <div class="kicker">Where this goes</div>
+    <h1>From personal memory<br>to <span class="accent">organizational memory.</span></h1>
+    <p class="sub">
+      The same primitive scales. Today: one knowledge worker with a self-updating context layer. Tomorrow: a team sharing the layer. The decade after: organizational memory that compounds across an entire enterprise &mdash; with synthetic data, fine-tuning, and a shared intelligence layer that the company runs on instead of around.
+    </p>
+
+    <div class="cols cols--3" style="margin-top: 8px; gap: 16px">
+      <div class="card" style="border-top: 4px solid var(--super-blue); padding: 18px">
+        <div style="font-size: 11px; font-weight: 700; color: var(--super-blue); letter-spacing: 1.2px; text-transform: uppercase">Phase 1 &middot; today</div>
+        <h3 style="font-size: 18px; color: var(--gray-900); margin: 6px 0 8px; text-transform: none; letter-spacing: 0">Personal memory</h3>
+        <p style="font-size: 13.5px; line-height: 1.5">One IC running their own context layer. Plan-the-day, status-write-back, continual learning. The proof point most people will see first.</p>
+      </div>
+      <div class="card" style="border-top: 4px solid var(--forest-green); padding: 18px">
+        <div style="font-size: 11px; font-weight: 700; color: var(--forest-green); letter-spacing: 1.2px; text-transform: uppercase">Phase 2 &middot; near</div>
+        <h3 style="font-size: 18px; color: var(--gray-900); margin: 6px 0 8px; text-transform: none; letter-spacing: 0">Team memory</h3>
+        <p style="font-size: 13.5px; line-height: 1.5">A team shares one curated repo. The same strategy, the same segments, the same priorities &mdash; injected into every conversation. Agents stop being personal assistants and become a shared layer of the team.</p>
+      </div>
+      <div class="card" style="border-top: 4px solid var(--amber); padding: 18px">
+        <div style="font-size: 11px; font-weight: 700; color: var(--amber); letter-spacing: 1.2px; text-transform: uppercase">Phase 3 &middot; the bet</div>
+        <h3 style="font-size: 18px; color: var(--gray-900); margin: 6px 0 8px; text-transform: none; letter-spacing: 0">Organizational memory</h3>
+        <p style="font-size: 13.5px; line-height: 1.5">The repo grows past what fits in a context window. Synthetic data, fine-tuning, and graph representation push the company's reasoning into the model's weights. The skills file becomes infrastructure.</p>
+      </div>
+    </div>
+
+    <div class="card card--blue spaced" style="margin-top: 20px">
+      <h3>Why this is the bigger prize</h3>
+      <p>State-of-the-art models will be commoditized. The companies that compound their <em>event clock</em> first &mdash; the reasoning, the trade-offs, the rejected alternatives, the corrections &mdash; will operate on a substrate no competitor can copy by hiring more people or buying more compute. Organizational memory is the moat that AI doesn't dissolve. It's the moat AI <em>creates</em>.</p>
+    </div>
+
+    <div class="citation">
+      The phase progression and the synthetic-data / fine-tuning thesis are extrapolated from the close of the LinkedIn post (Hardik Tiwari, Apr 2026) and from Karpathy's framing on personal-knowledge-base evolution.
+    </div>
+    <div class="page-num">11</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SLIDE 12 — CLOSING (vision + provocation in one)
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="slide slide--closing" data-slide="11">
+  <div class="slide-inner">
+    <div class="eyebrow" style="font-size: 12px; font-weight: 700; color: var(--ice-blue); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 20px">The bet</div>
+    <h1>The companies that compound their<br>event clock first will operate at <span class="accent">10&times;.</span></h1>
+    <p>State-clock infrastructure is solved. Event-clock infrastructure is the missing layer &mdash; and it's exactly what agents need to act intelligently. Whoever builds it first defines the substrate every other company runs on. The way databases defined record-keeping. The way search engines defined the open web.</p>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin: 28px 0 8px">
+      <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 14px 16px">
+        <div style="font-size: 10.5px; font-weight: 700; color: var(--gold); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px">Question 01</div>
+        <p style="color: #fff; font-size: 14.5px; font-weight: 600; line-height: 1.4; margin: 0">Are your products <em>destinations</em>, or <em>context sources</em>?</p>
+      </div>
+      <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 14px 16px">
+        <div style="font-size: 10.5px; font-weight: 700; color: var(--gold); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px">Question 02</div>
+        <p style="color: #fff; font-size: 14.5px; font-weight: 600; line-height: 1.4; margin: 0">Where does the context plane <em>sit</em> in the enterprise stack?</p>
+      </div>
+      <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 14px 16px">
+        <div style="font-size: 10.5px; font-weight: 700; color: var(--gold); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px">Question 03</div>
+        <p style="color: #fff; font-size: 14.5px; font-weight: 600; line-height: 1.4; margin: 0">Feature, platform, or open primitive?</p>
+      </div>
+    </div>
+
+    <div class="sig">
+      <strong style="color: #fff; font-weight: 600">Hardik Tiwari</strong> &middot; Product Manager<br>
+      <span style="color: rgba(255,255,255,0.7)">Building tools for the next decade of work</span><br><br>
+      <span style="color: rgba(255,255,255,0.55); font-size: 12px">Further reading &middot;
+        <a style="color: var(--ice-blue); text-decoration: none" href="https://medium.com/@hardiktiwari/2b3adf9790ca">PM OS Part 1 (Medium)</a> &middot;
+        <a style="color: var(--ice-blue); text-decoration: none" href="https://www.linkedin.com/pulse/self-updating-knowledge-base-your-pm-os-hardik-tiwari--ufn6c/">PM OS Part 2 (LinkedIn)</a> &middot;
+        <a style="color: var(--ice-blue); text-decoration: none" href="https://github.com/Sach1ng/PM-operating-OS">github.com/Sach1ng/PM-operating-OS</a>
+      </span>
+    </div>
+    <div class="page-num">12</div>
+  </div>
+</div>
+
+</div>
+
+<!-- Navigation -->
+<div class="nav">
+  <button id="prev" aria-label="Previous slide">&larr;</button>
+  <span class="slide-counter" id="counter">01 / 12</span>
+  <button id="next" aria-label="Next slide">&rarr;</button>
+</div>
+
+<script>
+(function() {
+  var slides = document.querySelectorAll('.slide');
+  var current = 0;
+  var total = slides.length;
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function go(n) {
+    if (n < 0 || n >= total) return;
+    slides[current].classList.remove('active');
+    current = n;
+    slides[current].classList.add('active');
+    document.getElementById('counter').textContent = pad(current + 1) + ' / ' + pad(total);
+    document.getElementById('prev').disabled = current === 0;
+    document.getElementById('next').disabled = current === total - 1;
+  }
+
+  document.getElementById('prev').addEventListener('click', function() { go(current - 1); });
+  document.getElementById('next').addEventListener('click', function() { go(current + 1); });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(current + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(current - 1); }
+    if (e.key === 'Home') { e.preventDefault(); go(0); }
+    if (e.key === 'End')  { e.preventDefault(); go(total - 1); }
+  });
+
+  go(0);
+})();
+</script>
+
+</body>
+</html>
